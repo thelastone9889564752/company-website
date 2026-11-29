@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด</title>
+    <!-- นำเข้า Tailwind CSS สำหรับจัด Layout แบบสมัยใหม่ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- นำเข้าฟอนต์ภาษาไทย Prompt จาก Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- นำเข้า FontAwesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Prompt', sans-serif; }
+        /* แอนิเมชันสำหรับ Dropdown */
+        .dropdown:hover .dropdown-menu {
+            display: block;
+            animation: fadeIn 0.15s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+
+    <!-- แถบแจ้งเตือนสถานะ Service Mode -->
+    <div id="service-mode-banner" class="hidden bg-amber-400 text-blue-950 border-b border-amber-500 z-50">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-medium">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span id="service-mode-banner-text">เปิดใช้งานโหมดผู้ดูแลระบบ (Service Mode) — สามารถปรับราคา/ชั่วโมงบริการ และเปิด-ปิดรับสมัครงานได้</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openServiceControlModal()" class="px-3 py-1 rounded-lg bg-blue-950 hover:bg-blue-900 text-white font-semibold transition cursor-pointer">
+                    <i class="fa-solid fa-sliders mr-1"></i> ตั้งค่าระบบ
+                </button>
+                <button type="button" onclick="exitServiceMode()" class="px-3 py-1 rounded-lg bg-white/80 hover:bg-white text-blue-950 font-semibold border border-blue-950/20 transition cursor-pointer">
+                    ออกจากโหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- แจ้งเตือนการคัดลอกข้อมูล -->
+    <div id="copy-toast" class="fixed bottom-5 right-5 z-50 hidden bg-blue-950 text-white border border-amber-400/60 px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm items-center gap-2">
+        <i class="fa-solid fa-circle-check text-amber-400"></i>
+        <span id="copy-toast-text">คัดลอกเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- Navbar หลัก (Sticky + Dropdown + ระบบจองทำความสะอาด + ปุ่มสลับภาษาต่อท้ายติดต่อเรา) -->
+    <header class="bg-white shadow-md sticky top-0 z-50 w-full">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-6 xl:px-8">
+            <div class="flex justify-between items-center gap-2 lg:gap-3 xl:gap-4 py-3 lg:py-0 lg:h-24">
+
+                <!-- โลโก้และชื่อบริษัท (คลิก 3 ครั้งเพื่อเปิดหน้าต่างเข้าสู่ระบบ Service Mode) -->
+                <a href="#" id="brand-logo-trigger" onclick="handleLogoTripleClick(event)" title="บริษัท กรุงเทพเซอร์เว็กซ์ จำกัด" class="flex items-center space-x-2.5 sm:space-x-3 min-w-0 flex-1 max-w-[260px] sm:max-w-none lg:max-w-[300px] xl:max-w-[390px] 2xl:max-w-[460px] select-none">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 xl:w-13 xl:h-13 bg-white rounded-lg flex items-center justify-center border border-slate-200 shadow overflow-hidden p-1 shrink-0">
+                        <img src="./Logo customers/Logo_servex.jpg" alt="โลโก้บริษัท กรุงเทพเซอร์เว็กซ์" class="w-full h-full object-contain">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 data-i18n="company_name_th" class="text-xs sm:text-sm xl:text-[15px] font-bold text-blue-950 leading-snug truncate">
+                            บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด
+                        </h1>
+                        <p data-i18n="company_name_en" class="text-[10px] xl:text-[11px] text-slate-500 font-medium tracking-wide mt-0.5 leading-tight truncate">
+                            BANGKOK SERVEX SECURITY GUARD AND BUSINESS SERVICES CO., LTD.
+                        </p>
+                    </div>
+                </a>
+
+                <!-- เมนูหลัก (Desktop) -->
+                <nav class="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
+                    <!-- Dropdown: Company Profile -->
+                    <div class="relative dropdown shrink-0">
+                        <button type="button" class="px-2.5 xl:px-3 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100 flex items-center whitespace-nowrap">
+                            <span data-i18n="nav_about">เกี่ยวกับเรา</span>
+                            <i class="fa-solid fa-chevron-down text-xs ml-1.5 text-slate-400"></i>
+                        </button>
+                        <div class="dropdown-menu hidden absolute left-0 top-full pt-2 w-64 z-50">
+                            <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+                                <a href="#philosophy" onclick="switchAboutTab('philosophy')" class="flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-bullseye w-5 text-blue-600"></i>
+                                    <span data-i18n="sub_philosophy">ปรัชญาและวิสัยทัศน์</span>
+                                </a>
+                                <a href="#history" onclick="switchAboutTab('history')" class="flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-building-shield w-5 text-blue-600"></i>
+                                    <span data-i18n="sub_history">ประวัติความเป็นมา</span>
+                                </a>
+                                <a href="#directors" onclick="switchAboutTab('directors')" class="flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-users-gear w-5 text-blue-600"></i>
+                                    <span data-i18n="sub_directors">คณะผู้บริหาร</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown: Our Services -->
+                    <div class="relative dropdown shrink-0">
+                        <button type="button" class="px-2.5 xl:px-3 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100 flex items-center whitespace-nowrap">
+                            <span data-i18n="nav_services">บริการของเรา</span>
+                            <i class="fa-solid fa-chevron-down text-xs ml-1.5 text-slate-400"></i>
+                        </button>
+                        <div class="dropdown-menu hidden absolute left-0 top-full pt-2 w-72 z-50">
+                            <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+                                <a href="#services" class="flex items-start px-4 py-3 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-truck-fast w-6 mt-1 text-blue-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Security & Transportation</p>
+                                        <p data-i18n="srv1_short" class="text-xs text-slate-500">ขนส่งทรัพย์สินมีค่า (CIT) & ATM</p>
+                                    </div>
+                                </a>
+                                <a href="#services" class="flex items-start px-4 py-3 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-user-tie w-6 mt-1 text-blue-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Officer Service</p>
+                                        <p data-i18n="srv2_short" class="text-xs text-slate-500">บริการจัดหาบุคลากรสำนักงาน</p>
+                                    </div>
+                                </a>
+                                <a href="#services" class="flex items-start px-4 py-3 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-money-bill-transfer w-6 mt-1 text-blue-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Monetary Service</p>
+                                        <p data-i18n="srv3_short" class="text-xs text-slate-500">คัดแยกคุณภาพและตรวจสอบธนบัตร</p>
+                                    </div>
+                                </a>
+                                <a href="#services" class="flex items-start px-4 py-3 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-broom w-6 mt-1 text-blue-600"></i>
+                                    <div>
+                                        <p class="font-semibold">Cleaning Service</p>
+                                        <p data-i18n="srv4_short" class="text-xs text-slate-500">บริการงานรักษาความสะอาดครบวงจร</p>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#customers" data-i18n="nav_customers" class="px-2.5 xl:px-3 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100 whitespace-nowrap shrink-0">
+                        ลูกค้าของเรา
+                    </a>
+                    <a href="#careers" data-i18n="nav_careers" class="px-2.5 xl:px-3 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100 whitespace-nowrap shrink-0">
+                        สมัครงาน
+                    </a>
+
+                    <!-- Dropdown: ระบบจองทำความสะอาด -->
+                    <div class="relative dropdown shrink-0">
+                        <button type="button" onclick="openCleaningSection()" class="px-2.5 xl:px-3 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100 flex items-center whitespace-nowrap">
+                            <span data-i18n="nav_housekeeping">ระบบจองทำความสะอาด</span>
+                            <i class="fa-solid fa-chevron-down text-xs ml-1.5 text-slate-400"></i>
+                        </button>
+                        <div class="dropdown-menu hidden absolute left-0 top-full pt-2 w-64 z-50">
+                            <div class="bg-white rounded-xl shadow-xl border border-slate-100 py-2">
+                                <a href="./housekeeping_condo.html?lang=th" id="nav-hk-condo-link" target="_blank" rel="noopener noreferrer" class="flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-building w-5 text-blue-600"></i>
+                                    <span data-i18n="hk_type_condo">แม่บ้านคอนโด</span>
+                                </a>
+                                <a href="./housekeeping_office.html?lang=th" id="nav-hk-office-link" target="_blank" rel="noopener noreferrer" class="flex items-center px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-900">
+                                    <i class="fa-solid fa-briefcase w-5 text-blue-600"></i>
+                                    <span data-i18n="hk_type_office">แม่บ้านสำนักงาน</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#contact" data-i18n="nav_contact" class="px-3.5 xl:px-4 py-2.5 rounded-lg text-sm xl:text-[15px] font-medium text-white bg-blue-900 hover:bg-blue-800 shadow-sm transition whitespace-nowrap shrink-0">
+                        ติดต่อเรา
+                    </a>
+
+                    <!-- ปุ่มสลับภาษา ไทย / อังกฤษ ต่อท้ายช่องติดต่อเรา -->
+                    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 shrink-0 ml-0.5">
+                        <button type="button" id="btn-lang-th" onclick="setLanguage('th')" class="px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold bg-amber-500 text-blue-950 transition">
+                            TH
+                        </button>
+                        <button type="button" id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-950 transition">
+                            EN
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- ปุ่มเมนูสำหรับมือถือ -->
+                <div class="lg:hidden shrink-0">
+                    <button type="button" id="mobile-menu-btn" aria-label="เปิดเมนู" class="p-2 rounded-md text-slate-600 hover:text-blue-900 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- เมนูสำหรับมือถือ -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1">
+            <a href="#philosophy" onclick="closeMobileMenu()" data-i18n="nav_about" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700">เกี่ยวกับเรา</a>
+            <a href="#services" onclick="closeMobileMenu()" data-i18n="nav_services" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700">บริการของเรา</a>
+            <a href="#customers" onclick="closeMobileMenu()" data-i18n="nav_customers" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700">ลูกค้าของเรา</a>
+            <a href="#careers" onclick="closeMobileMenu()" data-i18n="nav_careers" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700">สมัครงาน</a>
+            <div class="pt-1 space-y-1">
+                <p data-i18n="nav_housekeeping" class="px-3 py-1 text-xs font-semibold text-slate-500">ระบบจองทำความสะอาด</p>
+                <a href="./housekeeping_condo.html?lang=th" id="mobile-hk-condo-link" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" data-i18n="hk_type_condo" class="block pl-6 pr-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100">แม่บ้านคอนโด</a>
+                <a href="./housekeeping_office.html?lang=th" id="mobile-hk-office-link" target="_blank" rel="noopener noreferrer" onclick="closeMobileMenu()" data-i18n="hk_type_office" class="block pl-6 pr-3 py-2 rounded-md text-sm font-medium text-slate-700 hover:text-blue-900 hover:bg-slate-100">แม่บ้านสำนักงาน</a>
+            </div>
+            <a href="#contact" onclick="closeMobileMenu()" data-i18n="nav_contact" class="block px-3 py-2 rounded-md text-base font-medium text-white bg-blue-900 text-center mt-2">ติดต่อเรา</a>
+            <div class="pt-2 flex justify-center">
+                <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                    <button type="button" id="mobile-btn-lang-th" onclick="setLanguage('th'); closeMobileMenu();" class="px-3 py-1 rounded-md text-xs font-semibold bg-amber-500 text-blue-950 transition">
+                        TH
+                    </button>
+                    <button type="button" id="mobile-btn-lang-en" onclick="setLanguage('en'); closeMobileMenu();" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-700 hover:text-blue-950 transition">
+                        EN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative bg-gradient-to-r from-blue-950 via-blue-900 to-slate-900 text-white py-12 sm:py-14 lg:py-20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+            <!-- ส่วนหัวข้อความหลัก -->
+            <div class="max-w-4xl space-y-4 sm:space-y-5">
+                <div data-i18n="hero_badge" class="inline-block px-3.5 py-1.5 bg-blue-800/60 border border-blue-700 rounded-full text-amber-400 text-xs sm:text-sm font-medium">
+                    <i class="fa-solid fa-award mr-1.5"></i> ก่อตั้งตั้งแต่ปี พ.ศ. 2545 • ทุนจดทะเบียน 60 ล้านบาท
+                </div>
+                <h2 data-i18n="hero_title" class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+                    "เป็นเลิศในบริการ <span class="text-amber-400">คืองานของเรา"</span>
+                </h2>
+                <p data-i18n="hero_desc" class="text-slate-300 text-base sm:text-xl font-light leading-relaxed">
+                    ผู้เชี่ยวชาญด้านบริการขนส่งเงินสดและทรัพย์สินมีค่าด้วยรถยนต์หุ้มเกราะนิรภัย (CIT)<br class="hidden sm:inline">
+                    ระบบรักษาความปลอดภัย และการจัดหาบุคลากรคุณภาพครบวงจรตามมาตรฐานสากล
+                </p>
+                <div class="flex flex-wrap gap-3 sm:gap-4 pt-1">
+                    <a href="#services" data-i18n="cta_services" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-blue-950 font-semibold rounded-lg shadow-lg transition">
+                        ดูบริการทั้งหมด
+                    </a>
+                    <a href="#careers" data-i18n="cta_careers" class="px-6 py-3 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/50 font-semibold rounded-lg transition">
+                        ร่วมเป็นส่วนหนึ่งขององค์กร
+                    </a>
+                    <a href="#contact" data-i18n="cta_contact" class="px-6 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium rounded-lg transition">
+                        ติดต่อสอบถามข้อมูล
+                    </a>
+                </div>
+            </div>
+
+            <!-- กรอบแสดงผล 3 การ์ดแบบวนลูป 1->2->3->4->5->1 -->
+            <div id="service-showcase-wrap" class="relative bg-slate-900/80 border border-white/20 rounded-2xl p-4 sm:p-5 lg:p-6 shadow-2xl">
+                <button
+                    type="button"
+                    id="prev-service-btn"
+                    onclick="stepServiceCarousel(-1)"
+                    aria-label="ก่อนหน้า"
+                    class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/90 hover:bg-amber-500 text-white hover:text-blue-950 border border-white/25 shadow-xl transition absolute left-2 top-1/2 -translate-y-1/2 z-20 cursor-pointer"
+                >
+                    <i class="fa-solid fa-chevron-left text-sm"></i>
+                </button>
+
+                <button
+                    type="button"
+                    id="next-service-btn"
+                    onclick="stepServiceCarousel(1)"
+                    aria-label="ถัดไป"
+                    class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-slate-950/90 hover:bg-amber-500 text-white hover:text-blue-950 border border-white/25 shadow-xl transition absolute right-2 top-1/2 -translate-y-1/2 z-20 cursor-pointer"
+                >
+                    <i class="fa-solid fa-chevron-right text-sm"></i>
+                </button>
+
+                <!-- หน้าต่างครอบรางเลื่อน -->
+                <div class="overflow-hidden rounded-xl">
+                    <div
+                        id="service-cards-track"
+                        class="flex will-change-transform"
+                    >
+                        <!-- เรนเดอร์รายการการ์ดแบบ Infinite Loop ด้วย JS -->
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between gap-3 px-1">
+                    <div id="service-dots" class="flex items-center gap-2"></div>
+                    <div class="flex items-center gap-2 sm:hidden">
+                        <button type="button" onclick="stepServiceCarousel(-1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" onclick="stepServiceCarousel(1)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Philosophy, History & Directors -->
+    <section id="philosophy" class="py-16 bg-white">
+        <div id="history" class="scroll-mt-24"></div>
+        <div id="directors" class="scroll-mt-24"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
+            <div class="text-center space-y-3">
+                <span class="text-blue-600 font-semibold text-sm tracking-wider uppercase">COMPANY PROFILE</span>
+                <h3 data-i18n="about_heading" class="text-2xl sm:text-3xl font-bold text-slate-900">ความมุ่งมั่นและมาตรฐานการให้บริการ</h3>
+            </div>
+
+            <!-- แท็บสลับเนื้อหาเกี่ยวกับเรา -->
+            <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" id="tab-btn-philosophy" onclick="switchAboutTab('philosophy')" data-i18n="sub_philosophy" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-white transition">
+                    ปรัชญาและวิสัยทัศน์
+                </button>
+                <button type="button" id="tab-btn-history" onclick="switchAboutTab('history')" data-i18n="sub_history" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    ประวัติความเป็นมา
+                </button>
+                <button type="button" id="tab-btn-directors" onclick="switchAboutTab('directors')" data-i18n="sub_directors" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    คณะผู้บริหาร
+                </button>
+            </div>
+
+            <!-- เนื้อหาแท็บ 1: ปรัชญาและวิสัยทัศน์ -->
+            <div id="tab-panel-philosophy" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8 text-center">
+                <p data-i18n="about_quote" class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-3xl mx-auto">
+                    "เรามุ่งมั่นที่จะอำนวยบริการรับผิดชอบงานบริการประเภทต่างๆ ตามที่ผู้ว่าจ้างต้องการ ด้วยคุณภาพและบริการที่เป็นเลิศ ในราคาสมเหตุสมผล ก่อตั้งขึ้นเมื่อวันที่ 30 กรกฎาคม 2545 เริ่มให้บริการแก่ธนาคารกรุงเทพ จำกัด (มหาชน) และขยายบริการสู่สถาบันการเงินชั้นนำทั่วประเทศ"
+                </p>
+            </div>
+
+            <!-- เนื้อหาแท็บ 2: ประวัติความเป็นมา -->
+            <div id="tab-panel-history" class="hidden bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+                <h4 data-i18n="history_title" class="text-lg font-bold text-blue-950">ประวัติความเป็นมาขององค์กร</h4>
+                <p data-i18n="history_desc">
+                    บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด ก่อตั้งขึ้นเมื่อวันที่ 30 กรกฎาคม พ.ศ. 2545 ด้วยทุนจดทะเบียน 60 ล้านบาท โดยมีเจตจำนงเพื่อสร้างสรรงานบริการ อำนวยความสะดวกในด้านต่างๆแก้องค์กรธุรกิจ ธนาคาร บริษัท ห้างร้านต่างๆ ภายใต้คำขวัญ "เป็นเลิศในบริการ คืองานของเรา" เพราะตะหนักดีว่าธุรกิจนี้หัวใจสำคัญอยู่ที่การให้บริการที่พร้อมด้วยคุณภาพ ตามมาตรฐานและตามที่ลูกค้า/ผู้รับบริการ คาดหวังและไว้วางใจให้บริษัทเข้ามารับผิดชอบดำเนินการ
+                </p>
+            </div>
+
+            <!-- เนื้อหาแท็บ 3: คณะผู้บริหาร -->
+            <div id="tab-panel-directors" class="hidden bg-slate-50 border border-slate-200/80 rounded-2xl p-6 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+                <h4 data-i18n="directors_title" class="text-lg font-bold text-blue-950">โครงสร้างการบริหารและกำกับดูแล</h4>
+                <p data-i18n="directors_desc">
+                    บริหารงานโดยคณะผู้บริหารและทีมงานผู้เชี่ยวชาญเฉพาะด้านที่ยึดมั่นในธรรมาภิบาล ความโปร่งใส และการควบคุมมาตรฐานการปฏิบัติงานอย่างรัดกุม เพื่อให้ทุกภารกิจด้านความปลอดภัยและการบริการเป็นไปอย่างต่อเนื่องและเชื่อถือได้
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Our Services -->
+    <section id="services" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-blue-600 font-semibold text-sm tracking-wider uppercase">OUR SERVICES</span>
+                <h3 data-i18n="services_heading" class="text-3xl font-bold text-slate-900 mt-1">บริการหลักของเรา</h3>
+                <p data-i18n="services_sub" class="text-slate-500 mt-2">ครอบคลุมทุกความต้องการด้านความปลอดภัยและการสนับสนุนธุรกิจ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-100 transition group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-xl flex items-center justify-center text-xl mb-5 group-hover:bg-blue-900 group-hover:text-white transition">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Security & Transportation</h4>
+                    <p data-i18n="srv1_desc" class="text-sm text-slate-600 leading-relaxed">
+                        บริการขนส่งเงินสด ทรัพย์สินมีค่า (CIT) ขนส่งเอกสาร และบริหารจัดการเงินสดตู้ ATM ด้วยรถหุ้มเกราะติดระบบ GPS
+                    </p>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-100 transition group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-xl flex items-center justify-center text-xl mb-5 group-hover:bg-blue-900 group-hover:text-white transition">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Officer Service</h4>
+                    <p data-i18n="srv2_desc" class="text-sm text-slate-600 leading-relaxed">
+                        บริการจัดหาบุคลากรปฏิบัติงานในสำนักงาน พนักงานรับ-ส่งเอกสาร และบันทึกข้อมูลที่ผ่านการอบรมมารยาทและทักษะเฉพาะทาง
+                    </p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-100 transition group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-xl flex items-center justify-center text-xl mb-5 group-hover:bg-blue-900 group-hover:text-white transition">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Monetary Service</h4>
+                    <p data-i18n="srv3_desc" class="text-sm text-slate-600 leading-relaxed">
+                        บริการคัดแยกคุณภาพและตรวจสอบธนบัตรด้วยเครื่องมือมาตรฐานสากลตามเกณฑ์ธนาคารแห่งประเทศไทย ภายใต้ระบบ CCTV
+                    </p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-100 transition group">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-900 rounded-xl flex items-center justify-center text-xl mb-5 group-hover:bg-blue-900 group-hover:text-white transition">
+                        <i class="fa-solid fa-broom"></i>
+                    </div>
+                    <h4 class="text-lg font-bold text-slate-900 mb-2">Cleaning Service</h4>
+                    <p data-i18n="srv4_desc" class="text-sm text-slate-600 leading-relaxed">
+                        บริการรักษาความสะอาดอาคารสำนักงานและที่พักอาศัย ทั้งแบบรายวันและรายเดือน พร้อมอุปกรณ์และน้ำยาที่ได้มาตรฐาน
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Our Customers -->
+    <section id="customers" class="py-16 bg-white border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h3 data-i18n="customers_heading" class="text-2xl font-bold text-slate-900">ลูกค้าที่ไว้วางใจใช้บริการ</h3>
+                <p data-i18n="customers_sub" class="text-sm text-slate-500 mt-1">สถาบันการเงินและองค์กรชั้นนำระดับประเทศ</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
+                <!-- ลูกค้า 1 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/LogoBangkokbank.webp" alt="ธนาคารกรุงเทพ" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span data-i18n="cust_bbl" class="font-semibold text-slate-800 text-sm">ธนาคารกรุงเทพ (BBL)</span>
+                </div>
+
+                <!-- ลูกค้า 2 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/Logo Bank of China.png" alt="Bank of China" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span class="font-semibold text-slate-800 text-sm">Bank of China</span>
+                </div>
+
+                <!-- ลูกค้า 3 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/LogoUOB.webp" alt="ธนาคารยูโอบี" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span data-i18n="cust_uob" class="font-semibold text-slate-800 text-sm">ธนาคารยูโอบี (UOB)</span>
+                </div>
+
+                <!-- ลูกค้า 4 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/LogoSCB.png" alt="ธนาคารไทยพาณิชย์" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span data-i18n="cust_scb" class="font-semibold text-slate-800 text-sm">ธนาคารไทยพาณิชย์ (SCB)</span>
+                </div>
+
+                <!-- ลูกค้า 5 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/krungsri-370x150.png" alt="ธนาคารกรุงศรีอยุธยา" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span data-i18n="cust_bay" class="font-semibold text-slate-800 text-sm">ธนาคารกรุงศรีอยุธยา</span>
+                </div>
+
+                <!-- ลูกค้า 6 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/images.png" alt="LH Bank" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span class="font-semibold text-slate-800 text-sm">LH Bank</span>
+                </div>
+
+                <!-- ลูกค้า 7 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center overflow-hidden">
+                        <img src="./Logo customers/Logo_Themall.png" alt="The Mall Group" class="max-h-16 max-w-full w-auto object-contain">
+                    </div>
+                    <span class="font-semibold text-slate-800 text-sm">The Mall Group</span>
+                </div>
+
+                <!-- ลูกค้า 8 -->
+                <div class="p-3 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center justify-center gap-3">
+                    <div class="w-full max-w-[9rem] h-20 bg-white rounded-lg border border-slate-200/80 px-3 flex items-center justify-center gap-1.5 overflow-hidden">
+                        <img src="./Logo customers/LogoCantral.png" alt="Central Phuket" class="max-h-14 max-w-[48%] w-auto object-contain">
+                        <img src="./Logo customers/LogoMix.jpg" alt="BTS / King Power และองค์กรอื่นๆ" class="max-h-14 max-w-[48%] w-auto object-contain">
+                    </div>
+                    <span class="font-semibold text-slate-800 text-sm">Central Phuket / BTS / King Power</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Careers (ซ้าย) + ระบบจองทำความสะอาด (ขวา) -->
+    <section id="careers" class="py-16 bg-gradient-to-b from-blue-950 to-blue-900 text-white border-t border-blue-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-8 xl:gap-10 items-start relative">
+                <!-- เส้นแบ่งกึ่งกลางซ้าย-ขวา -->
+                <div class="hidden lg:block absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-amber-400/25 pointer-events-none z-0"></div>
+
+                <!-- ฝั่งซ้าย: ร่วมเป็นส่วนหนึ่งขององค์กร -->
+                <div id="career-zone-col" class="min-w-0 flex flex-col items-center space-y-6 lg:pr-2 xl:pr-3 relative z-20">
+                    <div class="w-full max-w-md rounded-full border border-amber-400/60 bg-slate-950/60 px-6 py-3.5 text-center shadow-lg">
+                        <span class="block text-[11px] font-semibold text-amber-400 tracking-wider uppercase">CAREERS</span>
+                        <h3 data-i18n="careers_heading" class="text-2xl sm:text-3xl font-bold text-white leading-snug">
+                            ร่วมเป็นส่วนหนึ่งขององค์กร
+                        </h3>
+                    </div>
+
+                    <div id="career-selector-wrapper" class="w-full flex flex-col xl:flex-row items-center xl:items-start justify-center gap-4">
+                        <!-- ขั้นที่ 1: การ์ดหลักขนาดใหญ่ -->
+                        <button
+                            type="button"
+                            id="career-main-box"
+                            onclick="toggleCareerPopup()"
+                            aria-expanded="false"
+                            aria-controls="career-popup-panel"
+                            class="w-full max-w-sm sm:w-80 xl:w-72 2xl:w-80 shrink-0 bg-white/5 hover:bg-white/10 border border-white/25 hover:border-amber-400 rounded-2xl p-6 sm:p-7 xl:p-6 2xl:p-7 text-left flex flex-col justify-between transition group cursor-pointer shadow-xl"
+                        >
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl">
+                                        <i class="fa-solid fa-briefcase"></i>
+                                    </div>
+                                    <span id="career-chevron-icon" class="w-11 h-11 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center text-sm transition-transform">
+                                        <i class="fa-solid fa-chevron-right hidden xl:inline"></i>
+                                        <i class="fa-solid fa-chevron-down xl:hidden"></i>
+                                    </span>
+                                </div>
+
+                                <!-- ไอคอน 5 ตำแหน่งย่อยบนการ์ดหลัก -->
+                                <div id="career-main-icons" class="grid grid-cols-5 gap-2 pt-1">
+                                    <span data-career-icon="cleaning" class="h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition">
+                                        <i class="fa-solid fa-broom"></i>
+                                    </span>
+                                    <span data-career-icon="security" class="h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </span>
+                                    <span data-career-icon="cit" class="h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition">
+                                        <i class="fa-solid fa-truck-fast"></i>
+                                    </span>
+                                    <span data-career-icon="banknote_qc" class="h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition">
+                                        <i class="fa-solid fa-money-bill-wave"></i>
+                                    </span>
+                                    <span data-career-icon="courier" class="h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition">
+                                        <i class="fa-solid fa-envelope-open-text"></i>
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h4 data-i18n="career_box_title" class="text-2xl sm:text-[26px] font-bold text-white group-hover:text-amber-300 transition">
+                                        สนใจกรอกใบสมัคร
+                                    </h4>
+                                    <p data-i18n="career_box_hint" class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                                        คลิกเพื่อเปิดรายการตำแหน่ง
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-7 pt-4 border-t border-white/15 space-y-1 text-sm text-amber-300 font-medium">
+                                <span data-i18n="career_selected_prefix" class="block text-xs text-amber-300/90">ตำแหน่งที่เลือก:</span>
+                                <span id="career-selected-label" class="block font-bold text-white whitespace-normal break-words leading-snug">พนักงานรักษาความสะอาด</span>
+                            </div>
+                        </button>
+
+                        <!-- ขั้นที่ 2 & 3 & 4: ป๊อปอัพรายการตำแหน่ง -->
+                        <div
+                            id="career-popup-panel"
+                            class="hidden relative z-30 w-full max-w-2xl xl:w-[27rem] 2xl:w-[31rem] shrink-0 bg-slate-900/95 border border-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-2xl"
+                        >
+                            <p data-i18n="career_dropdown_heading" class="text-xs sm:text-sm font-semibold text-amber-400 uppercase tracking-wider px-1.5 mb-3">
+                                เลือกตำแหน่งงาน
+                            </p>
+
+                            <div class="relative">
+                                <div id="career-position-list" class="space-y-2.5 pr-0 sm:pr-44">
+                                    <!-- เรนเดอร์รายการตำแหน่งด้วย JS -->
+                                </div>
+
+                                <a
+                                    id="career-row-apply-btn"
+                                    href="./apply.html?job=cleaning&lang=th"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-i18n="apply_short_btn"
+                                    style="top: 0px;"
+                                    class="mt-3 sm:mt-0 sm:absolute sm:right-0 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-blue-950 font-bold text-xs shadow-lg transition-all duration-150 whitespace-nowrap"
+                                >
+                                    <span>สนใจสมัครตำแหน่ง</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ฝั่งขวา: จองบริการทำความสะอาด -->
+                <div id="booking-zone-col" class="min-w-0 flex flex-col items-center space-y-6 lg:pl-2 xl:pl-3 relative z-10 transition-opacity duration-200">
+                    <div class="w-full max-w-md rounded-full border border-amber-400/60 bg-slate-950/60 px-6 py-3.5 text-center shadow-lg">
+                        <span class="block text-[11px] font-semibold text-amber-400 tracking-wider uppercase">BOOKING</span>
+                        <h3 data-i18n="booking_zone_heading" class="text-2xl sm:text-3xl font-bold text-white leading-snug">
+                            จองบริการทำความสะอาด
+                        </h3>
+                    </div>
+
+                    <div id="cleaning-booking-wrapper" class="w-full flex flex-col sm:flex-row items-center sm:items-start justify-center gap-4">
+                        <button
+                            type="button"
+                            id="cleaning-main-box"
+                            onclick="toggleCleaningDropdown()"
+                            aria-expanded="false"
+                            aria-controls="cleaning-dropdown-panel"
+                            class="w-full max-w-sm sm:w-80 xl:w-88 2xl:w-96 shrink-0 bg-white/5 hover:bg-white/10 border border-white/25 hover:border-amber-400 rounded-2xl p-6 sm:p-8 text-left flex flex-col justify-between transition group cursor-pointer shadow-xl"
+                        >
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl">
+                                        <i class="fa-solid fa-broom"></i>
+                                    </div>
+                                    <span id="cleaning-chevron-icon" class="w-11 h-11 rounded-xl bg-white/10 text-amber-300 flex items-center justify-center text-sm transition-transform">
+                                        <i class="fa-solid fa-chevron-right hidden sm:inline"></i>
+                                        <i class="fa-solid fa-chevron-down sm:hidden"></i>
+                                    </span>
+                                </div>
+
+                                <!-- 2 ช่องพอดีกับ 2 หมวด (แม่บ้านคอนโด / แม่บ้านสำนักงาน) -->
+                                <div class="grid grid-cols-2 gap-3 pt-1">
+                                    <span class="min-h-[2.75rem] rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center gap-2 text-amber-300 text-xs sm:text-sm font-medium px-2.5 py-1.5">
+                                        <i class="fa-solid fa-building shrink-0"></i>
+                                        <span data-i18n="hk_short_condo" class="whitespace-normal break-words leading-tight text-center">แม่บ้านคอนโด</span>
+                                    </span>
+                                    <span class="min-h-[2.75rem] rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center gap-2 text-amber-300 text-xs sm:text-sm font-medium px-2.5 py-1.5">
+                                        <i class="fa-solid fa-briefcase shrink-0"></i>
+                                        <span data-i18n="hk_short_office" class="whitespace-normal break-words leading-tight text-center">แม่บ้านสำนักงาน</span>
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h4 data-i18n="hk_card_title" class="text-2xl sm:text-[26px] font-bold text-white group-hover:text-amber-300 transition">
+                                        ระบบจองทำความสะอาด
+                                    </h4>
+                                    <p data-i18n="hk_card_hint" class="text-sm sm:text-base text-slate-300 mt-2 leading-relaxed">
+                                        คลิกเพื่อเลือกหมวดการให้บริการ
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mt-7 pt-4 border-t border-white/15 flex items-center justify-between gap-2 text-sm sm:text-base text-amber-300 font-medium">
+                                <span data-i18n="hk_card_prefix" class="shrink-0">หมวดบริการ:</span>
+                                <span data-i18n="hk_card_value" class="font-bold text-white text-right">คอนโด / สำนักงาน</span>
+                            </div>
+                        </button>
+
+                        <!-- ดรอปดาวน์ 2 หมวด -->
+                        <div
+                            id="cleaning-dropdown-panel"
+                            class="hidden w-full max-w-sm sm:w-56 xl:w-60 shrink-0 bg-slate-900/95 border border-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-2.5"
+                        >
+                            <p data-i18n="hk_dropdown_heading" class="text-xs sm:text-sm font-semibold text-amber-400 uppercase tracking-wider px-1">
+                                เลือกระบบจองทำความสะอาด
+                            </p>
+
+                            <a
+                                id="panel-hk-condo-link"
+                                href="./housekeeping_condo.html?lang=th"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-white/5 hover:bg-amber-500 text-slate-100 hover:text-blue-950 border border-white/10 hover:border-amber-400 font-semibold text-sm transition group"
+                            >
+                                <span class="flex items-center gap-3 min-w-0">
+                                    <i class="fa-solid fa-building w-5 text-center shrink-0 text-amber-400 group-hover:text-blue-950"></i>
+                                    <span class="whitespace-normal break-words leading-snug" data-i18n="hk_type_condo">แม่บ้านคอนโด</span>
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs shrink-0"></i>
+                            </a>
+
+                            <a
+                                id="panel-hk-office-link"
+                                href="./housekeeping_office.html?lang=th"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-white/5 hover:bg-amber-500 text-slate-100 hover:text-blue-950 border border-white/10 hover:border-amber-400 font-semibold text-sm transition group"
+                            >
+                                <span class="flex items-center gap-3 min-w-0">
+                                    <i class="fa-solid fa-briefcase w-5 text-center shrink-0 text-amber-400 group-hover:text-blue-950"></i>
+                                    <span class="whitespace-normal break-words leading-snug" data-i18n="hk_type_office">แม่บ้านสำนักงาน</span>
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs shrink-0"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer & Contact -->
+    <footer id="contact" class="bg-blue-950 text-slate-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-blue-900">
+            <div>
+                <h4 data-i18n="hq_title" class="text-white font-bold text-lg mb-4">สำนักงานใหญ่ (สีลม)</h4>
+                <p data-i18n="hq_address" class="text-sm leading-relaxed mb-4">
+                    132/8-9 ซอยสีลม 8 ถนนสีลม <br>
+                    แขวงสุริยวงศ์ เขตบางรัก <br>
+                    กรุงเทพมหานคร 10500
+                </p>
+                <div class="flex flex-col items-start space-y-2.5">
+                    <a href="https://maps.app.goo.gl/iJXdVeNvoJwarJ3K8" target="_blank" rel="noopener noreferrer" data-i18n="map_hq" class="inline-flex items-center px-3.5 py-2 rounded-lg bg-blue-900/50 hover:bg-blue-800 transition text-sm text-white">
+                        <i class="fa-solid fa-location-dot text-lg text-red-400 mr-2.5"></i> แผนที่ Google Maps (สำนักงานใหญ่)
+                    </a>
+                    <a href="https://maps.app.goo.gl/uQutEAjbSoUPAMwt8" target="_blank" rel="noopener noreferrer" data-i18n="map_rama3" class="inline-flex items-center px-3.5 py-2 rounded-lg bg-blue-900/50 hover:bg-blue-800 transition text-sm text-white">
+                        <i class="fa-solid fa-location-dot text-lg text-red-400 mr-2.5"></i> แผนที่ Google Maps (พระราม 3)
+                    </a>
+                </div>
+            </div>
+            <div>
+                <h4 data-i18n="contact_heading" class="text-white font-bold text-lg mb-4">ช่องทางติดต่อ</h4>
+
+                <!-- กล่องเน้นช่องทางติดต่อฉุกเฉิน / ร้องเรียน -->
+                <div class="mb-4 p-3.5 rounded-xl bg-red-600/20 border border-red-400/60">
+                    <p data-i18n="urgent_box_label" class="text-xs font-semibold text-red-300 mb-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-red-400 mr-1"></i> สายด่วนฉุกเฉิน / ร้องเรียน (Hotline)
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="tel:022946691" data-i18n="urgent_call_btn" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold text-xs transition">
+                            <i class="fa-solid fa-phone mr-1.5"></i> โทร (02) 294-6691
+                        </a>
+                        <button type="button" onclick="copyText('022946691', 'คัดลอกเบอร์สายด่วนร้องเรียนแล้ว', 'Hotline number copied')" data-i18n="copy_btn" class="inline-flex items-center px-2.5 py-1.5 rounded-lg bg-blue-900/80 hover:bg-blue-800 text-white text-xs border border-blue-700 transition">
+                            <i class="fa-regular fa-copy mr-1"></i> คัดลอก
+                        </button>
+                    </div>
+                </div>
+
+                <ul class="space-y-2.5 text-sm">
+                    <li class="flex flex-wrap items-center gap-1.5">
+                        <i class="fa-solid fa-phone mr-1 text-amber-400"></i>
+                        <span>Tel:</span>
+                        <a href="tel:022374747" class="hover:text-white underline">(02) 237-4747</a>,
+                        <a href="tel:022374744" class="hover:text-white underline">(02) 237-4744 to 52</a>
+                        <button type="button" onclick="copyText('022374747', 'คัดลอกเบอร์โทรสำนักงานแล้ว', 'Office phone copied')" class="ml-1 text-xs text-slate-400 hover:text-white" title="คัดลอกเบอร์โทร">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </li>
+                    <li class="flex flex-wrap items-center gap-1.5">
+                        <i class="fa-solid fa-headset mr-1 text-red-400"></i>
+                        <span data-i18n="footer_hotline_label">Hotline (สายด่วนร้องเรียน):</span>
+                        <a href="tel:022946691" class="hover:text-white underline font-semibold text-red-300">(02) 294-6691</a>
+                    </li>
+                    <li class="flex flex-wrap items-center gap-1.5">
+                        <i class="fa-solid fa-fax mr-1 text-amber-400"></i>
+                        <span>Fax: (02) 237-4757</span>
+                        <button type="button" onclick="copyText('022374757', 'คัดลอกเบอร์แฟกซ์แล้ว', 'Fax number copied')" class="ml-1 text-xs text-slate-400 hover:text-white" title="คัดลอกเบอร์แฟกซ์">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </li>
+                    <li class="flex flex-wrap items-center gap-1.5">
+                        <i class="fa-solid fa-envelope mr-1 text-amber-400"></i>
+                        <a href="mailto:webmaster@bangkokservex.co.th" class="hover:text-white underline break-all">webmaster@bangkokservex.co.th</a>
+                        <button type="button" onclick="copyText('webmaster@bangkokservex.co.th', 'คัดลอกอีเมลแล้ว', 'Email address copied')" class="ml-1 text-xs text-slate-400 hover:text-white" title="คัดลอกอีเมล">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h4 data-i18n="news_follow_heading" class="text-white font-bold text-lg mb-4">ติดตามข่าวสาร (News Update)</h4>
+                <div class="space-y-3">
+                    <a href="https://www.facebook.com/people/%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B9%80%E0%B8%A7%E0%B9%87%E0%B8%81%E0%B8%8B%E0%B9%8C-%E0%B8%AA%E0%B8%B3%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%B2%E0%B8%A13/100050013025757/#" target="_blank" rel="noopener noreferrer" data-i18n="fb_rama3" class="flex items-center p-3 rounded-lg bg-blue-900/50 hover:bg-blue-800 transition text-sm text-white">
+                        <i class="fa-brands fa-facebook text-xl text-blue-400 mr-3"></i> กรุงเทพเซอร์เว็กซ์ - สาขาพระราม 3
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 pt-6 text-center text-xs text-slate-400">
+            © 2026 Bangkok Servex Security Guard and Business Services Co., Ltd. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- Modal: เข้าสู่ระบบ Service Mode (เปิดจากการคลิกโลโก้ 3 ครั้ง) -->
+    <div id="service-login-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-blue-950 text-amber-400 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-lock"></i>
+                    </span>
+                    <h4 class="font-bold text-base text-blue-950">Service Mode Login</h4>
+                </div>
+                <button type="button" onclick="closeServiceLoginModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleServiceLoginSubmit(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label for="svc-login-user" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="svc-login-user" autocomplete="username" required placeholder="กรอกชื่อผู้ใช้งาน" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-900">
+                </div>
+                <div>
+                    <label for="svc-login-pass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="svc-login-pass" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-900">
+                </div>
+                <p id="svc-login-error" class="hidden text-xs text-red-600 font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeServiceLoginModal()" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-blue-950 hover:bg-blue-900 text-amber-400 rounded-lg shadow transition cursor-pointer">เข้าสู่ระบบ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: แผงควบคุม Service Mode -->
+    <div id="service-control-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-blue-950 text-white flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">BANGKOK SERVEX • SERVICE MODE</p>
+                    <h4 class="text-base sm:text-lg font-bold">ตั้งค่าราคา ชั่วโมงบริการ และสถานะรับสมัครงาน</h4>
+                </div>
+                <button type="button" onclick="closeServiceControlModal()" class="text-slate-300 hover:text-white text-lg px-2 py-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- แท็บภายใน Modal -->
+            <div class="px-5 pt-3 pb-2 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="svc-tab-btn-condo" onclick="switchServiceModalTab('condo')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 text-white cursor-pointer">
+                        แม่บ้านคอนโด
+                    </button>
+                    <button type="button" id="svc-tab-btn-office" onclick="switchServiceModalTab('office')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+                        แม่บ้านสำนักงาน
+                    </button>
+                    <button type="button" id="svc-tab-btn-jobs" onclick="switchServiceModalTab('jobs')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
+                        รับสมัครงาน (5 ตำแหน่ง)
+                    </button>
+                </div>
+                <button type="button" id="svc-pull-sheet-btn" onclick="pullConfigFromGoogleSheet(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1"></i> ดึงค่าจาก Google Sheet
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1 text-sm">
+                <!-- แท็บ 1: แม่บ้านคอนโด -->
+                <div id="svc-tab-panel-condo" class="space-y-4">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950">
+                        จำนวนคน/ทีมและยอดคิวคงเหลือของพนักงานดึงและคำนวณจาก <strong>Google Sheet</strong> เพื่อใช้ทำรีพอร์ตและสุ่มเฉลี่ยงาน ส่วนนี้ใช้ตั้งค่าราคา/ชั่วโมง/ส่วนลดของบริการคอนโด
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="cfg-condo-extra-bath" class="block text-xs font-semibold text-slate-700 mb-1">ค่าห้องน้ำเพิ่มเติม (บาท/ห้อง)</label>
+                            <input type="number" id="cfg-condo-extra-bath" min="0" step="10" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ขนาดห้องคอนโด (ชั่วโมง และ ราคา/ครั้ง)</p>
+                        <div id="cfg-condo-rooms-container" class="space-y-2"></div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ราคาบริการเสริมคอนโด (บาท)</p>
+                        <div id="cfg-condo-addons-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ส่วนลดแพ็กเกจรายเดือนคอนโด (%)</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="cfg-condo-disc-m4" class="block text-[11px] text-slate-500">4 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-condo-disc-m4" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="cfg-condo-disc-m8" class="block text-[11px] text-slate-500">8 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-condo-disc-m8" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="cfg-condo-disc-m12" class="block text-[11px] text-slate-500">12 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-condo-disc-m12" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แท็บ 2: แม่บ้านสำนักงาน -->
+                <div id="svc-tab-panel-office" class="hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950">
+                        จำนวนทีม (ทีมละ 5 คน) และคิวว่างของสำนักงานอิงข้อมูลจาก <strong>Google Sheet</strong> ส่วนนี้ใช้ตั้งค่าราคาพื้นที่ ราคาทีมเพิ่ม บริการเสริม และส่วนลด
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="cfg-office-extra-team" class="block text-xs font-semibold text-slate-700 mb-1">ค่าเพิ่มทีมแม่บ้าน (บาท/ทีม)</label>
+                            <input type="number" id="cfg-office-extra-team" min="0" step="50" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ขนาดพื้นที่สำนักงาน (ชั่วโมง และ ราคา/ครั้ง)</p>
+                        <div id="cfg-office-areas-container" class="space-y-2"></div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ราคาบริการเสริมสำนักงาน (บาท)</p>
+                        <div id="cfg-office-addons-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700 mb-2">ส่วนลดแพ็กเกจรายเดือนสำนักงาน (%)</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="cfg-office-disc-m4" class="block text-[11px] text-slate-500">4 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-office-disc-m4" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="cfg-office-disc-m8" class="block text-[11px] text-slate-500">8 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-office-disc-m8" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label for="cfg-office-disc-m12" class="block text-[11px] text-slate-500">12 ครั้ง/เดือน (%)</label>
+                                <input type="number" id="cfg-office-disc-m12" min="0" max="80" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แท็บ 3: เปิด-ปิดรับสมัครงาน -->
+                <div id="svc-tab-panel-jobs" class="hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700">
+                        เลื่อนปุ่มซ้าย-ขวาเพื่อเปิด/ปิดรับสมัครงานของแต่ละตำแหน่ง แล้วกด <strong>"บันทึกและซิงก์สถานะรับสมัคร"</strong> เพื่ออัปเดตหน้านี้และซิงก์ไปยัง Google Sheet ทันที
+                    </div>
+                    <div id="cfg-jobs-container" class="space-y-2"></div>
+                    <p id="cfg-jobs-sync-meta" class="text-xs text-slate-500"></p>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="resetServiceConfigToDefault()" class="px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
+                    รีเซ็ตค่าเริ่มต้น
+                </button>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="svc-save-cfg-btn" onclick="saveServiceConfigValues()" class="px-4 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg cursor-pointer">
+                        บันทึกการตั้งค่า
+                    </button>
+                    <button type="button" id="svc-sync-jobs-btn" onclick="saveAndSyncRecruitmentStatuses()" class="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-blue-950 rounded-lg shadow transition cursor-pointer">
+                        บันทึกและซิงก์สถานะรับสมัคร
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SERVEX_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxoqolNEiEwT-XNB-47rhP-K3tWvTSlQEBmp7-9mLi2RGt_cIXEnEr_5b-e8byxo2Ge/exec';
+        const SERVEX_STORAGE_KEY = 'bangkok_servex_config';
+
+        const HOUSEKEEPING_CONDO_PAGE = './housekeeping_condo.html';
+        const HOUSEKEEPING_OFFICE_PAGE = './housekeeping_office.html';
+        const APPLY_PAGE = './apply.html';
+
+        function cloneData(value) {
+            if (typeof structuredClone === 'function') {
+                return structuredClone(value);
+            }
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        const DEFAULT_SERVEX_CONFIG = {
+            condo: {
+                extraBathPrice: 250,
+                rooms: {
+                    studio: { label: 'สตูดิโอ / 1 ห้องนอน (ไม่เกิน 35 ตร.ม.)', hours: 2, price: 690 },
+                    onebed_plus: { label: '1 ห้องนอน พลัส (35–50 ตร.ม.)', hours: 3, price: 950 },
+                    twobed: { label: '2 ห้องนอน (50–75 ตร.ม.)', hours: 4, price: 1350 },
+                    penthouse: { label: 'ดูเพล็กซ์ / เพนท์เฮาส์ (75+ ตร.ม.)', hours: 5, price: 1850 }
+                },
+                addons: {
+                    window: { label: 'เช็ดกระจกภายนอก / ระเบียง', price: 200 },
+                    fridge: { label: 'ทำความสะอาดภายในตู้เย็น', price: 150 },
+                    balcony: { label: 'ฉีดล้างระเบียงและท่อระบายน้ำ', price: 250 },
+                    iron: { label: 'รีดผ้า (สูงสุด 10 ชิ้น)', price: 180 }
+                },
+                discounts: {
+                    m4: 0.90,
+                    m8: 0.85,
+                    m12: 0.80
+                }
+            },
+            office: {
+                extraTeamPrice: 2200,
+                areas: {
+                    small: { label: 'สำนักงานขนาดเล็ก (ไม่เกิน 100 ตร.ม.)', hours: 3, price: 1450 },
+                    medium: { label: 'สำนักงานขนาดกลาง (100–250 ตร.ม.)', hours: 4, price: 2400 },
+                    large: { label: 'สำนักงานขนาดใหญ่ (250–500 ตร.ม.)', hours: 6, price: 3900 },
+                    enterprise: { label: 'อาคารสำนักงาน / โชว์รูม (500+ ตร.ม.)', hours: 8, price: 5800 }
+                },
+                addons: {
+                    carpet: { label: 'ดูดฝุ่นและซักพรมเฉพาะจุด', price: 650 },
+                    glass: { label: 'เช็ดกระจก Partition และผนังกระจก', price: 550 },
+                    pantry: { label: 'ทำความสะอาดห้องครัว / Pantry ลึก', price: 450 },
+                    sanitizing: { label: 'พ่นฆ่าเชื้อไวรัสและแบคทีเรียทั้งพื้นที่', price: 800 }
+                },
+                discounts: {
+                    m4: 0.92,
+                    m8: 0.87,
+                    m12: 0.82
+                }
+            },
+            recruitment: {
+                openMap: {
+                    cleaning: true,
+                    security: true,
+                    cit: true,
+                    banknote_qc: true,
+                    courier: true
+                },
+                lastSyncLabel: ''
+            }
+        };
+
+        function deepMergeObjects(base, incoming) {
+            if (!incoming || typeof incoming !== 'object') return cloneData(base);
+            const result = cloneData(base);
+            Object.keys(incoming).forEach((key) => {
+                if (
+                    incoming[key] &&
+                    typeof incoming[key] === 'object' &&
+                    !Array.isArray(incoming[key]) &&
+                    result[key] &&
+                    typeof result[key] === 'object'
+                ) {
+                    result[key] = deepMergeObjects(result[key], incoming[key]);
+                } else if (incoming[key] !== undefined) {
+                    result[key] = incoming[key];
+                }
+            });
+            return result;
+        }
+
+        function getServexConfig() {
+            try {
+                const raw = localStorage.getItem(SERVEX_STORAGE_KEY);
+                if (!raw) return cloneData(DEFAULT_SERVEX_CONFIG);
+                return deepMergeObjects(DEFAULT_SERVEX_CONFIG, JSON.parse(raw));
+            } catch (_) {
+                return cloneData(DEFAULT_SERVEX_CONFIG);
+            }
+        }
+
+        function setServexConfig(nextConfig) {
+            const merged = deepMergeObjects(DEFAULT_SERVEX_CONFIG, nextConfig);
+            localStorage.setItem(SERVEX_STORAGE_KEY, JSON.stringify(merged));
+            window.dispatchEvent(new CustomEvent('servex:config-updated', { detail: merged }));
+            return merged;
+        }
+
+        // ==================== GOOGLE APPS SCRIPT CONFIG SYNC ====================
+        async function pullConfigFromGoogleSheet(notify = false) {
+            const pullBtn = document.getElementById('svc-pull-sheet-btn');
+            if (pullBtn) pullBtn.disabled = true;
+
+            try {
+                const res = await fetch(`${SERVEX_SCRIPT_URL}?action=getConfig&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const remoteCfg = data?.config || data?.data?.config || (data?.condo || data?.office || data?.recruitment ? data : null);
+
+                if (remoteCfg && typeof remoteCfg === 'object') {
+                    const merged = setServexConfig(remoteCfg);
+                    applyJobOpenMapToUi(merged.recruitment.openMap);
+                    if (isServiceModeActive) {
+                        populateServiceControlForm();
+                    }
+                    if (notify) showToast('ดึงการตั้งค่าจาก Google Sheet เรียบร้อยแล้ว');
+                    return merged;
+                }
+                if (notify) showToast('ไม่พบการตั้งค่าบน Google Sheet ใช้ค่าในเครื่องปัจจุบัน');
+            } catch (_) {
+                if (notify) showToast('เชื่อมต่อ Google Sheet ไม่สำเร็จ ใช้ค่าที่บันทึกในเครื่อง');
+            } finally {
+                if (pullBtn) pullBtn.disabled = false;
+            }
+            return getServexConfig();
+        }
+
+        async function pushConfigToGoogleSheet(configObj) {
+            try {
+                const res = await fetch(SERVEX_SCRIPT_URL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveConfig',
+                        config: configObj,
+                        updatedAt: new Date().toISOString()
+                    })
+                });
+                if (!res.ok) return false;
+                const data = await res.json().catch(() => ({}));
+                return data?.status !== 'error';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        function closeMobileMenu() {
+            menu.classList.add('hidden');
+        }
+
+        let currentLang = 'th';
+
+        const CAREER_POSITIONS = [
+            {
+                key: 'cleaning',
+                icon: 'fa-broom',
+                labelTh: 'พนักงานรักษาความสะอาด',
+                labelEn: 'Housekeeping Officer'
+            },
+            {
+                key: 'security',
+                icon: 'fa-shield-halved',
+                labelTh: 'เจ้าหน้าที่รักษาความปลอดภัย',
+                labelEn: 'Security Officer'
+            },
+            {
+                key: 'cit',
+                icon: 'fa-truck-fast',
+                labelTh: 'เจ้าหน้าที่ขนส่งทรัพย์สินมีค่า',
+                labelEn: 'Cash-in-Transit Officer'
+            },
+            {
+                key: 'banknote_qc',
+                icon: 'fa-money-bill-wave',
+                labelTh: 'พนักงานคัดแยกคุณภาพและตรวจสอบธนบัตร',
+                labelEn: 'Banknote Quality & Inspection Officer'
+            },
+            {
+                key: 'courier',
+                icon: 'fa-envelope-open-text',
+                labelTh: 'พนักงานขนส่งเอกสาร',
+                labelEn: 'Document Courier Officer'
+            }
+        ];
+
+        const jobOpenState = {
+            cleaning: true,
+            security: true,
+            cit: true,
+            banknote_qc: true,
+            courier: true
+        };
+
+        let selectedJobKey = CAREER_POSITIONS[0].key;
+        let isCareerPopupOpen = false;
+        let careerHoverCloseTimer = null;
+        let isCleaningDropdownOpen = false;
+        let cleaningHoverCloseTimer = null;
+
+        // ==================== SERVICE MODE STATE & AUTH ====================
+        let isServiceModeActive = false;
+        let logoClickCounter = 0;
+        let logoClickResetTimer = null;
+
+        function handleLogoTripleClick(event) {
+            event.preventDefault();
+            logoClickCounter += 1;
+            clearTimeout(logoClickResetTimer);
+
+            if (logoClickCounter >= 3) {
+                logoClickCounter = 0;
+                if (isServiceModeActive) {
+                    openServiceControlModal();
+                } else {
+                    openServiceLoginModal();
+                }
+                return;
+            }
+
+            logoClickResetTimer = setTimeout(() => {
+                if (logoClickCounter === 1) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+                logoClickCounter = 0;
+            }, 450);
+        }
+
+        function openServiceLoginModal() {
+            const userInput = document.getElementById('svc-login-user');
+            const passInput = document.getElementById('svc-login-pass');
+            const errEl = document.getElementById('svc-login-error');
+            if (userInput) userInput.value = '';
+            if (passInput) passInput.value = '';
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            document.getElementById('service-login-modal').classList.remove('hidden');
+            setTimeout(() => userInput && userInput.focus(), 50);
+        }
+
+        function closeServiceLoginModal() {
+            document.getElementById('service-login-modal').classList.add('hidden');
+        }
+
+        function handleServiceLoginSubmit(event) {
+            event.preventDefault();
+            const username = String(document.getElementById('svc-login-user')?.value || '').trim().toLowerCase();
+            const password = String(document.getElementById('svc-login-pass')?.value || '');
+            const errEl = document.getElementById('svc-login-error');
+
+            const validUser = username.length > 0 && username.includes('servex');
+            const validPass = password === '2545';
+
+            if (validUser && validPass) {
+                isServiceModeActive = true;
+                closeServiceLoginModal();
+                updateServiceBannerVisibility();
+                populateServiceControlForm();
+                openServiceControlModal();
+            } else if (errEl) {
+                errEl.textContent = 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function updateServiceBannerVisibility() {
+            const banner = document.getElementById('service-mode-banner');
+            if (!banner) return;
+            banner.classList.toggle('hidden', !isServiceModeActive);
+        }
+
+        function exitServiceMode() {
+            isServiceModeActive = false;
+            updateServiceBannerVisibility();
+            closeServiceControlModal();
+        }
+
+        function openServiceControlModal() {
+            if (!isServiceModeActive) return;
+            populateServiceControlForm();
+            switchServiceModalTab('condo');
+            document.getElementById('service-control-modal').classList.remove('hidden');
+        }
+
+        function closeServiceControlModal() {
+            document.getElementById('service-control-modal').classList.add('hidden');
+        }
+
+        function switchServiceModalTab(tabKey) {
+            ['condo', 'office', 'jobs'].forEach((k) => {
+                const panel = document.getElementById(`svc-tab-panel-${k}`);
+                const btn = document.getElementById(`svc-tab-btn-${k}`);
+                if (panel) panel.classList.toggle('hidden', k !== tabKey);
+                if (btn) {
+                    btn.className = k === tabKey
+                        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 text-white cursor-pointer'
+                        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer';
+                }
+            });
+        }
+
+        function toggleJobSwitchControl(checkboxEl) {
+            if (!checkboxEl) return;
+            const track = checkboxEl.nextElementSibling;
+            const thumb = track ? track.querySelector('[data-switch-thumb]') : null;
+            const statusLabel = checkboxEl.closest('label')?.querySelector('[data-switch-status]');
+            const checked = Boolean(checkboxEl.checked);
+
+            if (track) {
+                track.className = checked
+                    ? 'relative w-12 h-7 rounded-full bg-emerald-500 transition-colors duration-200 ease-out shrink-0 flex items-center'
+                    : 'relative w-12 h-7 rounded-full bg-slate-300 transition-colors duration-200 ease-out shrink-0 flex items-center';
+            }
+            if (thumb) {
+                thumb.className = checked
+                    ? 'w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-6 transition-transform duration-200 ease-out'
+                    : 'w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-1 transition-transform duration-200 ease-out';
+            }
+            if (statusLabel) {
+                statusLabel.textContent = checked ? 'เปิดรับสมัคร' : 'ปิดรับสมัคร';
+                statusLabel.className = checked
+                    ? 'text-[11px] font-semibold text-emerald-700 min-w-[54px] text-right'
+                    : 'text-[11px] font-semibold text-slate-500 min-w-[54px] text-right';
+            }
+        }
+
+        function populateServiceControlForm() {
+            const cfg = getServexConfig();
+
+            document.getElementById('cfg-condo-extra-bath').value = cfg.condo.extraBathPrice;
+            document.getElementById('cfg-condo-disc-m4').value = Math.round((1 - cfg.condo.discounts.m4) * 100);
+            document.getElementById('cfg-condo-disc-m8').value = Math.round((1 - cfg.condo.discounts.m8) * 100);
+            document.getElementById('cfg-condo-disc-m12').value = Math.round((1 - cfg.condo.discounts.m12) * 100);
+
+            document.getElementById('cfg-condo-rooms-container').innerHTML = Object.entries(cfg.condo.rooms).map(([k, r]) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div class="col-span-6 text-xs font-medium text-slate-700">${r.label}</div>
+                    <div class="col-span-3">
+                        <label class="block text-[10px] text-slate-400">ชั่วโมง</label>
+                        <input type="number" min="0.5" max="24" step="0.5" data-cfg-condo-room-hours="${k}" value="${r.hours}" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[10px] text-slate-400">ราคา (บาท)</label>
+                        <input type="number" min="0" step="10" data-cfg-condo-room-price="${k}" value="${r.price}" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cfg-condo-addons-container').innerHTML = Object.entries(cfg.condo.addons).map(([k, a]) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-700">${a.label}</span>
+                    <input type="number" min="0" step="10" data-cfg-condo-addon-price="${k}" value="${a.price}" class="w-24 px-2 py-1 text-xs border border-slate-300 rounded bg-white text-right">
+                </div>
+            `).join('');
+
+            document.getElementById('cfg-office-extra-team').value = cfg.office.extraTeamPrice;
+            document.getElementById('cfg-office-disc-m4').value = Math.round((1 - cfg.office.discounts.m4) * 100);
+            document.getElementById('cfg-office-disc-m8').value = Math.round((1 - cfg.office.discounts.m8) * 100);
+            document.getElementById('cfg-office-disc-m12').value = Math.round((1 - cfg.office.discounts.m12) * 100);
+
+            document.getElementById('cfg-office-areas-container').innerHTML = Object.entries(cfg.office.areas).map(([k, a]) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                    <div class="col-span-6 text-xs font-medium text-slate-700">${a.label}</div>
+                    <div class="col-span-3">
+                        <label class="block text-[10px] text-slate-400">ชั่วโมง</label>
+                        <input type="number" min="0.5" max="24" step="0.5" data-cfg-office-area-hours="${k}" value="${a.hours}" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[10px] text-slate-400">ราคา (บาท)</label>
+                        <input type="number" min="0" step="10" data-cfg-office-area-price="${k}" value="${a.price}" class="w-full px-2 py-1 text-xs border border-slate-300 rounded bg-white">
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cfg-office-addons-container').innerHTML = Object.entries(cfg.office.addons).map(([k, a]) => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <span class="text-xs text-slate-700">${a.label}</span>
+                    <input type="number" min="0" step="10" data-cfg-office-addon-price="${k}" value="${a.price}" class="w-24 px-2 py-1 text-xs border border-slate-300 rounded bg-white text-right">
+                </div>
+            `).join('');
+
+            document.getElementById('cfg-jobs-container').innerHTML = CAREER_POSITIONS.map((pos) => {
+                const isOpenNow = Boolean(cfg.recruitment.openMap[pos.key]);
+                return `
+                    <label class="flex items-center justify-between gap-3 p-3 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-200 cursor-pointer transition select-none">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <i class="fa-solid ${pos.icon} text-blue-900 w-4 text-center shrink-0"></i>
+                            <div class="min-w-0">
+                                <div class="text-xs font-semibold text-slate-800 truncate">${pos.labelTh}</div>
+                                <div class="text-[11px] text-slate-500 truncate">${pos.labelEn}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span data-switch-status class="text-[11px] font-semibold min-w-[54px] text-right ${isOpenNow ? 'text-emerald-700' : 'text-slate-500'}">
+                                ${isOpenNow ? 'เปิดรับสมัคร' : 'ปิดรับสมัคร'}
+                            </span>
+                            <input
+                                type="checkbox"
+                                data-cfg-job-key="${pos.key}"
+                                ${isOpenNow ? 'checked' : ''}
+                                onchange="toggleJobSwitchControl(this)"
+                                class="sr-only"
+                            >
+                            <span class="${isOpenNow ? 'relative w-12 h-7 rounded-full bg-emerald-500 transition-colors duration-200 ease-out shrink-0 flex items-center' : 'relative w-12 h-7 rounded-full bg-slate-300 transition-colors duration-200 ease-out shrink-0 flex items-center'}">
+                                <span data-switch-thumb class="${isOpenNow ? 'w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-6 transition-transform duration-200 ease-out' : 'w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-1 transition-transform duration-200 ease-out'}"></span>
+                            </span>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            const metaEl = document.getElementById('cfg-jobs-sync-meta');
+            if (metaEl) {
+                metaEl.textContent = cfg.recruitment.lastSyncLabel
+                    ? `อัปเดตสถานะล่าสุด: ${cfg.recruitment.lastSyncLabel}`
+                    : 'ยังไม่มีการบันทึกสถานะรับสมัครงานด้วยตนเอง';
+            }
+        }
+
+        function collectServiceControlForm() {
+            const current = getServexConfig();
+
+            const condoRooms = cloneData(current.condo.rooms);
+            document.querySelectorAll('[data-cfg-condo-room-hours]').forEach((el) => {
+                const k = el.dataset.cfgCondoRoomHours;
+                if (condoRooms[k]) condoRooms[k].hours = Math.max(0.5, Number(el.value) || condoRooms[k].hours);
+            });
+            document.querySelectorAll('[data-cfg-condo-room-price]').forEach((el) => {
+                const k = el.dataset.cfgCondoRoomPrice;
+                if (condoRooms[k]) condoRooms[k].price = Math.max(0, Number(el.value) || 0);
+            });
+
+            const condoAddons = cloneData(current.condo.addons);
+            document.querySelectorAll('[data-cfg-condo-addon-price]').forEach((el) => {
+                const k = el.dataset.cfgCondoAddonPrice;
+                if (condoAddons[k]) condoAddons[k].price = Math.max(0, Number(el.value) || 0);
+            });
+
+            const officeAreas = cloneData(current.office.areas);
+            document.querySelectorAll('[data-cfg-office-area-hours]').forEach((el) => {
+                const k = el.dataset.cfgOfficeAreaHours;
+                if (officeAreas[k]) officeAreas[k].hours = Math.max(0.5, Number(el.value) || officeAreas[k].hours);
+            });
+            document.querySelectorAll('[data-cfg-office-area-price]').forEach((el) => {
+                const k = el.dataset.cfgOfficeAreaPrice;
+                if (officeAreas[k]) officeAreas[k].price = Math.max(0, Number(el.value) || 0);
+            });
+
+            const officeAddons = cloneData(current.office.addons);
+            document.querySelectorAll('[data-cfg-office-addon-price]').forEach((el) => {
+                const k = el.dataset.cfgOfficeAddonPrice;
+                if (officeAddons[k]) officeAddons[k].price = Math.max(0, Number(el.value) || 0);
+            });
+
+            const openMap = cloneData(current.recruitment.openMap);
+            document.querySelectorAll('[data-cfg-job-key]').forEach((el) => {
+                const k = el.dataset.cfgJobKey;
+                openMap[k] = Boolean(el.checked);
+            });
+
+            const pctToMultiplier = (id, fallback) => {
+                const raw = Number(document.getElementById(id)?.value);
+                if (Number.isNaN(raw)) return fallback;
+                const clamped = Math.min(80, Math.max(0, raw));
+                return Number((1 - clamped / 100).toFixed(4));
+            };
+
+            return {
+                condo: {
+                    extraBathPrice: Math.max(0, Number(document.getElementById('cfg-condo-extra-bath')?.value) || 0),
+                    rooms: condoRooms,
+                    addons: condoAddons,
+                    discounts: {
+                        m4: pctToMultiplier('cfg-condo-disc-m4', current.condo.discounts.m4),
+                        m8: pctToMultiplier('cfg-condo-disc-m8', current.condo.discounts.m8),
+                        m12: pctToMultiplier('cfg-condo-disc-m12', current.condo.discounts.m12)
+                    }
+                },
+                office: {
+                    extraTeamPrice: Math.max(0, Number(document.getElementById('cfg-office-extra-team')?.value) || 0),
+                    areas: officeAreas,
+                    addons: officeAddons,
+                    discounts: {
+                        m4: pctToMultiplier('cfg-office-disc-m4', current.office.discounts.m4),
+                        m8: pctToMultiplier('cfg-office-disc-m8', current.office.discounts.m8),
+                        m12: pctToMultiplier('cfg-office-disc-m12', current.office.discounts.m12)
+                    }
+                },
+                recruitment: {
+                    openMap,
+                    lastSyncLabel: current.recruitment.lastSyncLabel || ''
+                }
+            };
+        }
+
+        function applyJobOpenMapToUi(openMap) {
+            if (!openMap || typeof openMap !== 'object') return;
+            CAREER_POSITIONS.forEach((pos) => {
+                if (Object.prototype.hasOwnProperty.call(openMap, pos.key)) {
+                    jobOpenState[pos.key] = Boolean(openMap[pos.key]);
+                }
+            });
+            if (!isJobOpen(selectedJobKey)) {
+                const firstOpen = getFirstOpenJobKey();
+                if (firstOpen) selectedJobKey = firstOpen;
+            }
+            renderCareerSelector();
+        }
+
+        async function saveServiceConfigValues() {
+            const saveBtn = document.getElementById('svc-save-cfg-btn');
+            if (saveBtn) saveBtn.disabled = true;
+
+            const nextCfg = collectServiceControlForm();
+            setServexConfig(nextCfg);
+            applyJobOpenMapToUi(nextCfg.recruitment.openMap);
+
+            const synced = await pushConfigToGoogleSheet(nextCfg);
+            if (saveBtn) saveBtn.disabled = false;
+
+            showToast(
+                synced
+                    ? 'บันทึกการตั้งค่าและซิงก์ไปยัง Google Sheet เรียบร้อยแล้ว'
+                    : 'บันทึกการตั้งค่าในเครื่องเรียบร้อยแล้ว'
+            );
+        }
+
+        async function saveAndSyncRecruitmentStatuses() {
+            const syncBtn = document.getElementById('svc-sync-jobs-btn');
+            if (syncBtn) syncBtn.disabled = true;
+
+            const nextCfg = collectServiceControlForm();
+            const timestamp = new Date().toLocaleString('th-TH');
+            nextCfg.recruitment.lastSyncLabel = timestamp;
+            setServexConfig(nextCfg);
+            applyJobOpenMapToUi(nextCfg.recruitment.openMap);
+            populateServiceControlForm();
+
+            const synced = await pushConfigToGoogleSheet(nextCfg);
+            if (syncBtn) syncBtn.disabled = false;
+
+            showToast(
+                synced
+                    ? `ซิงก์สถานะรับสมัครงานไปที่ Google Sheet แล้ว (${timestamp})`
+                    : `บันทึกสถานะรับสมัครงานในเครื่องแล้ว (${timestamp})`
+            );
+        }
+
+        async function resetServiceConfigToDefault() {
+            if (!confirm('ยืนยันรีเซ็ตการตั้งค่าทั้งหมดกลับเป็นค่าเริ่มต้น?')) return;
+            localStorage.removeItem(SERVEX_STORAGE_KEY);
+            const fresh = setServexConfig(DEFAULT_SERVEX_CONFIG);
+            applyJobOpenMapToUi(fresh.recruitment.openMap);
+            populateServiceControlForm();
+            await pushConfigToGoogleSheet(fresh);
+            showToast('รีเซ็ตเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+        }
+
+        const SERVICE_SHOWCASE_ITEMS = [
+            {
+                codeTh: '01 • CIT',
+                codeEn: '01 • CIT',
+                titleTh: 'บริการขนส่งทรัพย์สินมีค่า',
+                titleEn: 'Cash-in-Transit Service',
+                imgSrc: './Logo customers/housekeeper.png',
+                altTh: 'บริการขนส่งทรัพย์สินมีค่า',
+                altEn: 'Cash-in-Transit Service'
+            },
+            {
+                codeTh: '02 • SECURITY',
+                codeEn: '02 • SECURITY',
+                titleTh: 'บริการรักษาความปลอดภัย',
+                titleEn: 'Security Guard Service',
+                imgSrc: './Logo customers/guard.png',
+                altTh: 'บริการรักษาความปลอดภัย',
+                altEn: 'Security Guard Service'
+            },
+            {
+                codeTh: '03 • HOUSEKEEPING',
+                codeEn: '03 • HOUSEKEEPING',
+                titleTh: 'บริการทำความสะอาด',
+                titleEn: 'Cleaning Service',
+                imgSrc: './Logo customers/Ayasan.png',
+                altTh: 'บริการทำความสะอาด',
+                altEn: 'Cleaning Service'
+            },
+            {
+                codeTh: '04 • BANKNOTE & QUALITY',
+                codeEn: '04 • BANKNOTE & QUALITY',
+                titleTh: 'พนักงานคัดแยกคุณภาพและตรวจสอบธนบัตร',
+                titleEn: 'Banknote Sorting & Quality Inspection',
+                imgSrc: './Logo customers/service-banknote-qc.png.png',
+                altTh: 'พนักงานคัดแยกคุณภาพและตรวจสอบธนบัตร',
+                altEn: 'Banknote Sorting & Quality Inspection'
+            },
+            {
+                codeTh: '05 • DOCUMENT COURIER',
+                codeEn: '05 • DOCUMENT COURIER',
+                titleTh: 'พนักงานขนส่งเอกสาร',
+                titleEn: 'Document Courier Service',
+                imgSrc: './Logo customers/service-courier.png.png',
+                altTh: 'พนักงานขนส่งเอกสาร',
+                altEn: 'Document Courier Service'
+            }
+        ];
+
+        const AUTO_ROTATE_MS = 2800;
+        const SLIDE_EASE = 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1)';
+        const CLONE_COUNT = 3;
+        const TOTAL_ITEMS = SERVICE_SHOWCASE_ITEMS.length;
+
+        let trackPosition = CLONE_COUNT;
+        let isTransitioning = false;
+        let carouselTimer = null;
+
+        const translations = {
+            th: {
+                page_title: 'บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด',
+                company_name_th: 'บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด',
+                company_name_en: 'BANGKOK SERVEX SECURITY GUARD AND BUSINESS SERVICES CO., LTD.',
+                nav_about: 'เกี่ยวกับเรา',
+                nav_services: 'บริการของเรา',
+                nav_customers: 'ลูกค้าของเรา',
+                nav_careers: 'สมัครงาน',
+                nav_housekeeping: 'ระบบจองทำความสะอาด',
+                nav_contact: 'ติดต่อเรา',
+                sub_philosophy: 'ปรัชญาและวิสัยทัศน์',
+                sub_history: 'ประวัติความเป็นมา',
+                sub_directors: 'คณะผู้บริหาร',
+                srv1_short: 'ขนส่งทรัพย์สินมีค่า (CIT) & ATM',
+                srv2_short: 'บริการจัดหาบุคลากรสำนักงาน',
+                srv3_short: 'คัดแยกคุณภาพและตรวจสอบธนบัตร',
+                srv4_short: 'บริการงานรักษาความสะอาดครบวงจร',
+                hero_badge: '<i class="fa-solid fa-award mr-1.5"></i> ก่อตั้งตั้งแต่ปี พ.ศ. 2545 • ทุนจดทะเบียน 60 ล้านบาท',
+                hero_title: '"เป็นเลิศในบริการ <span class="text-amber-400">คืองานของเรา"</span>',
+                hero_desc: 'ผู้เชี่ยวชาญด้านบริการขนส่งเงินสดและทรัพย์สินมีค่าด้วยรถยนต์หุ้มเกราะนิรภัย (CIT)<br class="hidden sm:inline">ระบบรักษาความปลอดภัย และการจัดหาบุคลากรคุณภาพครบวงจรตามมาตรฐานสากล',
+                cta_services: 'ดูบริการทั้งหมด',
+                cta_careers: 'ร่วมเป็นส่วนหนึ่งขององค์กร',
+                cta_contact: 'ติดต่อสอบถามข้อมูล',
+                carousel_missing_img: 'รอใส่รูป:',
+                carousel_slide_label: 'ลำดับที่',
+                about_heading: 'ความมุ่งมั่นและมาตรฐานการให้บริการ',
+                about_quote: '"เรามุ่งมั่นที่จะอำนวยบริการรับผิดชอบงานบริการประเภทต่างๆ ตามที่ผู้ว่าจ้างต้องการ ด้วยคุณภาพและบริการที่เป็นเลิศ ในราคาสมเหตุสมผล ก่อตั้งขึ้นเมื่อวันที่ 30 กรกฎาคม 2545 เริ่มให้บริการแก่ธนาคารกรุงเทพ จำกัด (มหาชน) และขยายบริการสู่สถาบันการเงินชั้นนำทั่วประเทศ"',
+                history_title: 'ประวัติความเป็นมาขององค์กร',
+                history_desc: 'บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด ก่อตั้งขึ้นเมื่อวันที่ 30 กรกฎาคม พ.ศ. 2545 ด้วยทุนจดทะเบียน 60 ล้านบาท โดยมีเจตจำนงเพื่อสร้างสรรงานบริการ อำนวยความสะดวกในด้านต่างๆแก้องค์กรธุรกิจ ธนาคาร บริษัท ห้างร้านต่างๆ ภายใต้คำขวัญ "เป็นเลิศในบริการ คืองานของเรา" เพราะตะหนักดีว่าธุรกิจนี้หัวใจสำคัญอยู่ที่การให้บริการที่พร้อมด้วยคุณภาพ ตามมาตรฐานและตามที่ลูกค้า/ผู้รับบริการ คาดหวังและไว้วางใจให้บริษัทเข้ามารับผิดชอบดำเนินการ',
+                directors_title: 'โครงสร้างการบริหารและกำกับดูแล',
+                directors_desc: 'บริหารงานโดยคณะผู้บริหารและทีมงานผู้เชี่ยวชาญเฉพาะด้านที่ยึดมั่นในธรรมาภิบาล ความโปร่งใส และการควบคุมมาตรฐานการปฏิบัติงานอย่างรัดกุม เพื่อให้ทุกภารกิจด้านความปลอดภัยและการบริการเป็นไปอย่างต่อเนื่องและเชื่อถือได้',
+                services_heading: 'บริการหลักของเรา',
+                services_sub: 'ครอบคลุมทุกความต้องการด้านความปลอดภัยและการสนับสนุนธุรกิจ',
+                srv1_desc: 'บริการขนส่งเงินสด ทรัพย์สินมีค่า (CIT) ขนส่งเอกสาร และบริหารจัดการเงินสดตู้ ATM ด้วยรถหุ้มเกราะติดระบบ GPS',
+                srv2_desc: 'บริการจัดหาบุคลากรปฏิบัติงานในสำนักงาน พนักงานรับ-ส่งเอกสาร และบันทึกข้อมูลที่ผ่านการอบรมมารยาทและทักษะเฉพาะทาง',
+                srv3_desc: 'บริการคัดแยกคุณภาพและตรวจสอบธนบัตรด้วยเครื่องมือมาตรฐานสากลตามเกณฑ์ธนาคารแห่งประเทศไทย ภายใต้ระบบ CCTV',
+                srv4_desc: 'บริการรักษาความสะอาดอาคารสำนักงานและที่พักอาศัย ทั้งแบบรายวันและรายเดือน พร้อมอุปกรณ์และน้ำยาที่ได้มาตรฐาน',
+                customers_heading: 'ลูกค้าที่ไว้วางใจใช้บริการ',
+                customers_sub: 'สถาบันการเงินและองค์กรชั้นนำระดับประเทศ',
+                cust_bbl: 'ธนาคารกรุงเทพ (BBL)',
+                cust_uob: 'ธนาคารยูโอบี (UOB)',
+                cust_scb: 'ธนาคารไทยพาณิชย์ (SCB)',
+                cust_bay: 'ธนาคารกรุงศรีอยุธยา',
+                careers_heading: 'ร่วมเป็นส่วนหนึ่งขององค์กร',
+                booking_zone_heading: 'จองบริการทำความสะอาด',
+                careers_sub: 'คลิกที่กล่องเพื่อเปิดรายการตำแหน่งหรือระบบจองทำความสะอาด',
+                career_box_title: 'สนใจกรอกใบสมัคร',
+                career_box_hint: 'คลิกเพื่อเปิดรายการตำแหน่ง',
+                career_selected_prefix: 'ตำแหน่งที่เลือก:',
+                career_dropdown_heading: 'เลือกตำแหน่งงาน',
+                hk_card_title: 'ระบบจองทำความสะอาด',
+                hk_card_hint: 'คลิกเพื่อเลือกหมวดการให้บริการ',
+                hk_card_prefix: 'หมวดบริการ:',
+                hk_card_value: 'คอนโด / สำนักงาน',
+                hk_short_condo: 'แม่บ้านคอนโด',
+                hk_short_office: 'แม่บ้านสำนักงาน',
+                hk_dropdown_heading: 'เลือกระบบจองทำความสะอาด',
+                hk_type_condo: 'แม่บ้านคอนโด',
+                hk_type_office: 'แม่บ้านสำนักงาน',
+                apply_short_btn: '<span>สนใจสมัครตำแหน่ง</span> <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>',
+                closed_badge: 'ปิดรับสมัคร',
+                closed_btn_text: '<span>ปิดรับสมัครชั่วคราว</span> <i class="fa-solid fa-ban text-[11px]"></i>',
+                no_open_position: 'ปิดรับสมัครทุกตำแหน่งชั่วคราว',
+                hq_title: 'สำนักงานใหญ่ (สีลม)',
+                hq_address: '132/8-9 ซอยสีลม 8 ถนนสีลม <br>แขวงสุริยวงศ์ เขตบางรัก <br>กรุงเทพมหานคร 10500',
+                map_hq: 'แผนที่ Google Maps (สำนักงานใหญ่)',
+                map_rama3: 'แผนที่ Google Maps (พระราม 3)',
+                contact_heading: 'ช่องทางติดต่อ',
+                urgent_box_label: 'สายด่วนฉุกเฉิน / ร้องเรียน (Hotline)',
+                urgent_call_btn: 'โทร (02) 294-6691',
+                copy_btn: 'คัดลอก',
+                footer_hotline_label: 'Hotline (สายด่วนร้องเรียน):',
+                news_follow_heading: 'ติดตามข่าวสาร (News Update)',
+                fb_rama3: 'กรุงเทพเซอร์เว็กซ์ - สาขาพระราม 3'
+            },
+            en: {
+                page_title: 'Bangkok Servex Security Guard and Business Services Co., Ltd.',
+                company_name_th: 'บริษัท รักษาความปลอดภัยและธุรกิจบริการกรุงเทพเซอร์เว็กซ์ จำกัด',
+                company_name_en: 'BANGKOK SERVEX SECURITY GUARD AND BUSINESS SERVICES CO., LTD.',
+                nav_about: 'About Us',
+                nav_services: 'Our Services',
+                nav_customers: 'Our Clients',
+                nav_careers: 'Careers',
+                nav_housekeeping: 'Cleaning Booking',
+                nav_contact: 'Contact Us',
+                sub_philosophy: 'Philosophy & Vision',
+                sub_history: 'Corporate History',
+                sub_directors: 'Board of Directors',
+                srv1_short: 'Cash-in-Transit (CIT) & ATM',
+                srv2_short: 'Office Personnel Provision',
+                srv3_short: 'Banknote Sorting & Verification',
+                srv4_short: 'Comprehensive Cleaning Services',
+                hero_badge: '<i class="fa-solid fa-award mr-1.5"></i> Established in 2002 • Registered Capital of THB 60 Million',
+                hero_title: '"Excellence in Service <span class="text-amber-400">Is Our Commitment"</span>',
+                hero_desc: 'A trusted specialist in armored cash-in-transit (CIT) and high-value asset transportation,<br class="hidden sm:inline">security services, and qualified business support personnel delivered to international standards.',
+                cta_services: 'Explore All Services',
+                cta_careers: 'Apply for a Job',
+                cta_contact: 'Request Information',
+                carousel_missing_img: 'Missing image:',
+                carousel_slide_label: 'Slide',
+                about_heading: 'Commitment and Service Standards',
+                about_quote: '"We are committed to delivering reliable, comprehensive services tailored to our clients\' requirements with service excellence and reasonable pricing. Established on July 30, 2002, we began serving Bangkok Bank Public Company Limited and have since expanded across leading financial institutions nationwide."',
+                history_title: 'Corporate History',
+                history_desc: 'Bangkok Servex Security Guard and Business Services Co., Ltd. was established on July 30, 2002, with a registered capital of THB 60 million to create quality services and facilitate operations for business organizations, banks, companies, and retail establishments under the motto "Excellence in Service Is Our Commitment," recognizing that quality, standardized service aligned with clients\' expectations and trust is the core of this business.',
+                directors_title: 'Executive Leadership and Governance',
+                directors_desc: 'Led by experienced executives and specialized teams committed to good corporate governance, transparency, and rigorous operational quality control to ensure reliable and continuous service delivery.',
+                services_heading: 'Core Services',
+                services_sub: 'Comprehensive security and business support solutions',
+                srv1_desc: 'Cash-in-Transit (CIT), valuable asset and document transport, and GPS-monitored armored ATM cash management.',
+                srv2_desc: 'Provision of trained office personnel, document couriers, and data entry staff with strong professional etiquette and specialized skills.',
+                srv3_desc: 'Banknote quality sorting and verification using international-standard equipment in accordance with Bank of Thailand guidelines under continuous CCTV monitoring.',
+                srv4_desc: 'Daily and monthly cleaning services for commercial buildings, offices, and residences using standardized equipment and cleaning agents.',
+                customers_heading: 'Trusted by Leading Organizations',
+                customers_sub: 'Financial institutions and prominent enterprises across Thailand',
+                cust_bbl: 'Bangkok Bank (BBL)',
+                cust_uob: 'United Overseas Bank (UOB)',
+                cust_scb: 'Siam Commercial Bank (SCB)',
+                cust_bay: 'Bank of Ayudhya (Krungsri)',
+                careers_heading: 'Join Our Team',
+                booking_zone_heading: 'Cleaning Booking Service',
+                careers_sub: 'Click the box to open position list or cleaning booking',
+                career_box_title: 'Interested in Applying',
+                career_box_hint: 'Click to open position list',
+                career_selected_prefix: 'Selected Position:',
+                career_dropdown_heading: 'Select Position',
+                hk_card_title: 'Cleaning Booking System',
+                hk_card_hint: 'Click to select service category',
+                hk_card_prefix: 'Categories:',
+                hk_card_value: 'Condo / Office',
+                hk_short_condo: 'Condo Maid',
+                hk_short_office: 'Office Maid',
+                hk_dropdown_heading: 'Select Cleaning Booking',
+                hk_type_condo: 'Condo Housekeeping',
+                hk_type_office: 'Office Housekeeping',
+                apply_short_btn: '<span>Interested in Role</span> <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>',
+                closed_badge: 'Closed',
+                closed_btn_text: '<span>Position Closed</span> <i class="fa-solid fa-ban text-[11px]"></i>',
+                no_open_position: 'All positions temporarily closed',
+                hq_title: 'Head Office (Silom)',
+                hq_address: '132/8-9 Soi Silom 8, Silom Road,<br>Suriyawong, Bang Rak,<br>Bangkok 10500, Thailand',
+                map_hq: 'Google Maps (Head Office)',
+                map_rama3: 'Google Maps (Rama 3)',
+                contact_heading: 'Contact Channels',
+                urgent_box_label: 'Emergency / Complaint Hotline',
+                urgent_call_btn: 'Call (02) 294-6691',
+                copy_btn: 'Copy',
+                footer_hotline_label: 'Hotline (Complaint):',
+                news_follow_heading: 'News Update',
+                fb_rama3: 'Bangkok Servex - Rama 3 Office'
+            }
+        };
+
+        function syncZonesBalance() {
+            const bookingCol = document.getElementById('booking-zone-col');
+            const careerCol = document.getElementById('career-zone-col');
+            if (!bookingCol || !careerCol) return;
+
+            const isLg = window.matchMedia('(min-width: 1024px)').matches;
+            if (isLg && isCareerPopupOpen) {
+                bookingCol.classList.add('opacity-20', 'pointer-events-none');
+            } else {
+                bookingCol.classList.remove('opacity-20', 'pointer-events-none');
+            }
+
+            if (isLg && isCleaningDropdownOpen) {
+                careerCol.classList.add('opacity-20', 'pointer-events-none');
+            } else {
+                careerCol.classList.remove('opacity-20', 'pointer-events-none');
+            }
+        }
+
+        function setCleaningDropdownOpen(open) {
+            isCleaningDropdownOpen = open;
+            if (open && isCareerPopupOpen) {
+                isCareerPopupOpen = false;
+                const popupPanel = document.getElementById('career-popup-panel');
+                const mainBox = document.getElementById('career-main-box');
+                const chevronIcon = document.getElementById('career-chevron-icon');
+                if (popupPanel) {
+                    popupPanel.classList.add('hidden');
+                    popupPanel.classList.remove('block');
+                }
+                if (mainBox) mainBox.setAttribute('aria-expanded', 'false');
+                if (chevronIcon) chevronIcon.classList.remove('rotate-90');
+            }
+
+            const panel = document.getElementById('cleaning-dropdown-panel');
+            const mainBox = document.getElementById('cleaning-main-box');
+            const chevron = document.getElementById('cleaning-chevron-icon');
+
+            if (panel) {
+                panel.classList.toggle('hidden', !open);
+                panel.classList.toggle('block', open);
+            }
+            if (mainBox) {
+                mainBox.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            if (chevron) {
+                chevron.classList.toggle('rotate-90', open && window.matchMedia('(min-width: 640px)').matches);
+            }
+            syncZonesBalance();
+        }
+
+        function toggleCleaningDropdown() {
+            setCleaningDropdownOpen(!isCleaningDropdownOpen);
+        }
+
+        function openCleaningSection() {
+            const sec = document.getElementById('careers');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+            setCleaningDropdownOpen(true);
+        }
+
+        function syncCleaningLinks(lang) {
+            const condoUrl = `${HOUSEKEEPING_CONDO_PAGE}?lang=${encodeURIComponent(lang)}`;
+            const officeUrl = `${HOUSEKEEPING_OFFICE_PAGE}?lang=${encodeURIComponent(lang)}`;
+            const ids = [
+                ['nav-hk-condo-link', condoUrl],
+                ['nav-hk-office-link', officeUrl],
+                ['mobile-hk-condo-link', condoUrl],
+                ['mobile-hk-office-link', officeUrl],
+                ['panel-hk-condo-link', condoUrl],
+                ['panel-hk-office-link', officeUrl]
+            ];
+            ids.forEach(([id, url]) => {
+                const el = document.getElementById(id);
+                if (el) el.href = url;
+            });
+        }
+
+        function isJobOpen(jobKey) {
+            return jobOpenState[jobKey] !== false;
+        }
+
+        function getFirstOpenJobKey() {
+            const openPos = CAREER_POSITIONS.find((p) => isJobOpen(p.key));
+            return openPos ? openPos.key : null;
+        }
+
+        function syncMainCareerIconsGrayState() {
+            document.querySelectorAll('[data-career-icon]').forEach((badge) => {
+                const key = badge.getAttribute('data-career-icon');
+                const open = isJobOpen(key);
+                badge.className = open
+                    ? 'h-11 rounded-xl bg-slate-900/85 border border-white/15 flex items-center justify-center text-amber-300 text-lg transition'
+                    : 'h-11 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-slate-500 opacity-50 grayscale transition';
+            });
+        }
+
+        function getPositionLabel(pos) {
+            return currentLang === 'en' ? pos.labelEn : pos.labelTh;
+        }
+
+        function alignApplyButtonToRow(jobKey) {
+            const applyBtn = document.getElementById('career-row-apply-btn');
+            const listEl = document.getElementById('career-position-list');
+            if (!applyBtn || !listEl) return;
+
+            const idx = CAREER_POSITIONS.findIndex((p) => p.key === jobKey);
+            const targetRow = listEl.children[idx >= 0 ? idx : 0];
+
+            if (!window.matchMedia('(min-width: 640px)').matches) {
+                applyBtn.style.top = '';
+                return;
+            }
+
+            if (targetRow) {
+                const rowCenter = targetRow.offsetTop + (targetRow.offsetHeight / 2);
+                const btnHeight = applyBtn.offsetHeight || 40;
+                const maxTop = Math.max(0, listEl.offsetHeight - btnHeight);
+                const nextTop = Math.max(0, Math.min(maxTop, rowCenter - (btnHeight / 2)));
+                applyBtn.style.top = `${nextTop}px`;
+            }
+        }
+
+        function setCareerPopupOpen(open) {
+            isCareerPopupOpen = open;
+            if (open && isCleaningDropdownOpen) {
+                isCleaningDropdownOpen = false;
+                const hkPanel = document.getElementById('cleaning-dropdown-panel');
+                const hkMainBox = document.getElementById('cleaning-main-box');
+                const hkChevron = document.getElementById('cleaning-chevron-icon');
+                if (hkPanel) {
+                    hkPanel.classList.add('hidden');
+                    hkPanel.classList.remove('block');
+                }
+                if (hkMainBox) hkMainBox.setAttribute('aria-expanded', 'false');
+                if (hkChevron) hkChevron.classList.remove('rotate-90');
+            }
+
+            const popupPanel = document.getElementById('career-popup-panel');
+            const mainBox = document.getElementById('career-main-box');
+            const chevronIcon = document.getElementById('career-chevron-icon');
+
+            if (popupPanel) {
+                popupPanel.classList.toggle('hidden', !open);
+                popupPanel.classList.toggle('block', open);
+            }
+            if (mainBox) {
+                mainBox.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+            if (chevronIcon) {
+                chevronIcon.classList.toggle('rotate-90', open && window.matchMedia('(min-width: 1280px)').matches);
+            }
+
+            syncZonesBalance();
+
+            if (open) {
+                requestAnimationFrame(() => {
+                    alignApplyButtonToRow(selectedJobKey);
+                });
+            }
+        }
+
+        function toggleCareerPopup() {
+            setCareerPopupOpen(!isCareerPopupOpen);
+        }
+
+        function handleCareerRowInteract(jobKey) {
+            setCareerPopupOpen(true);
+            if (!isJobOpen(jobKey)) {
+                return;
+            }
+            selectedJobKey = jobKey;
+            renderCareerSelector();
+        }
+
+        function renderCareerSelector() {
+            const listEl = document.getElementById('career-position-list');
+            const selectedLabelEl = document.getElementById('career-selected-label');
+            const applyBtnEl = document.getElementById('career-row-apply-btn');
+            const dict = translations[currentLang] || translations.th;
+
+            syncMainCareerIconsGrayState();
+
+            const anyOpen = CAREER_POSITIONS.some((p) => isJobOpen(p.key));
+            const effectiveKey = isJobOpen(selectedJobKey) ? selectedJobKey : getFirstOpenJobKey();
+            const currentPos = CAREER_POSITIONS.find((p) => p.key === (effectiveKey || selectedJobKey)) || CAREER_POSITIONS[0];
+            const currentOpen = Boolean(effectiveKey) && isJobOpen(currentPos.key);
+
+            if (selectedLabelEl) {
+                if (!anyOpen) {
+                    selectedLabelEl.textContent = dict.no_open_position;
+                    selectedLabelEl.className = 'block font-bold text-slate-400 whitespace-normal break-words leading-snug';
+                } else {
+                    selectedLabelEl.textContent = getPositionLabel(currentPos);
+                    selectedLabelEl.className = 'block font-bold text-white whitespace-normal break-words leading-snug';
+                }
+            }
+
+            if (applyBtnEl) {
+                if (currentOpen && anyOpen) {
+                    applyBtnEl.href = `${APPLY_PAGE}?job=${encodeURIComponent(currentPos.key)}&lang=${encodeURIComponent(currentLang)}`;
+                    applyBtnEl.innerHTML = dict.apply_short_btn;
+                    applyBtnEl.removeAttribute('aria-disabled');
+                    applyBtnEl.className = 'mt-3 sm:mt-0 sm:absolute sm:right-0 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-blue-950 font-bold text-xs shadow-lg transition-all duration-150 whitespace-nowrap cursor-pointer';
+                } else {
+                    applyBtnEl.removeAttribute('href');
+                    applyBtnEl.innerHTML = dict.closed_btn_text;
+                    applyBtnEl.setAttribute('aria-disabled', 'true');
+                    applyBtnEl.className = 'mt-3 sm:mt-0 sm:absolute sm:right-0 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-slate-700 text-slate-400 border border-slate-600 font-semibold text-xs shadow-none transition-all duration-150 whitespace-nowrap cursor-not-allowed pointer-events-none opacity-80';
+                }
+            }
+
+            if (listEl) {
+                listEl.innerHTML = CAREER_POSITIONS.map((pos) => {
+                    const open = isJobOpen(pos.key);
+                    const isSelected = pos.key === currentPos.key && open;
+
+                    if (!open) {
+                        return `
+                            <button
+                                type="button"
+                                disabled
+                                aria-disabled="true"
+                                class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-slate-600/80 bg-slate-700/85 text-slate-400 text-left text-xs sm:text-sm opacity-75 grayscale cursor-not-allowed select-none"
+                            >
+                                <span class="flex items-center gap-2.5 min-w-0">
+                                    <i class="fa-solid ${pos.icon} w-4 text-center shrink-0 text-slate-500"></i>
+                                    <span class="whitespace-normal break-words leading-snug">${getPositionLabel(pos)}</span>
+                                </span>
+                                <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600">
+                                    ${dict.closed_badge}
+                                </span>
+                            </button>
+                        `;
+                    }
+
+                    const rowClass = isSelected
+                        ? 'bg-amber-500 text-blue-950 font-semibold border-amber-400 cursor-pointer'
+                        : 'bg-white/5 hover:bg-white/15 text-slate-100 border-white/10 cursor-pointer';
+                    const iconClass = isSelected ? 'text-blue-950' : 'text-amber-400';
+
+                    return `
+                        <button
+                            type="button"
+                            onmouseenter="handleCareerRowInteract('${pos.key}')"
+                            onclick="handleCareerRowInteract('${pos.key}')"
+                            class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left text-xs sm:text-sm transition ${rowClass}"
+                        >
+                            <i class="fa-solid ${pos.icon} w-4 text-center shrink-0 ${iconClass}"></i>
+                            <span class="whitespace-normal break-words leading-snug">${getPositionLabel(pos)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            requestAnimationFrame(() => {
+                alignApplyButtonToRow(currentPos.key);
+            });
+        }
+
+        function isDesktopGrid() {
+            return window.matchMedia('(min-width: 768px)').matches;
+        }
+
+        function getActiveItemIndex() {
+            return (((trackPosition - CLONE_COUNT) % TOTAL_ITEMS) + TOTAL_ITEMS) % TOTAL_ITEMS;
+        }
+
+        function buildLoopItems() {
+            const headClones = SERVICE_SHOWCASE_ITEMS.slice(-CLONE_COUNT);
+            const tailClones = SERVICE_SHOWCASE_ITEMS.slice(0, CLONE_COUNT);
+            return [...headClones, ...SERVICE_SHOWCASE_ITEMS, ...tailClones];
+        }
+
+        function renderServiceCards() {
+            const track = document.getElementById('service-cards-track');
+            const dotsWrap = document.getElementById('service-dots');
+            if (!track) return;
+
+            const dict = translations[currentLang] || translations.th;
+            const isDesktop = isDesktopGrid();
+            const gapPx = isDesktop ? 20 : 0;
+            const cardWidthCss = isDesktop
+                ? 'calc((100% - 40px) / 3)'
+                : '100%';
+
+            const loopItems = buildLoopItems();
+            track.style.gap = `${gapPx}px`;
+            track.innerHTML = loopItems.map((item) => {
+                const code = currentLang === 'en' ? item.codeEn : item.codeTh;
+                const title = currentLang === 'en' ? item.titleEn : item.titleTh;
+                const alt = currentLang === 'en' ? item.altEn : item.altTh;
+                return `
+                    <div style="flex: 0 0 ${cardWidthCss};" class="group relative rounded-2xl overflow-hidden bg-slate-800 border border-white/15 aspect-[16/10] sm:aspect-[16/10]">
+                        <img
+                            src="${item.imgSrc}"
+                            alt="${alt}"
+                            class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <div class="hidden w-full h-full flex flex-col items-center justify-center bg-slate-800/90 text-slate-300 p-4 text-center">
+                            <i class="fa-regular fa-image text-3xl text-amber-400 mb-2"></i>
+                            <span class="text-xs sm:text-sm text-slate-400">${dict.carousel_missing_img} ${item.imgSrc}</span>
+                        </div>
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent p-4 sm:p-5 pt-12">
+                            <p class="text-xs sm:text-sm font-semibold tracking-wider text-amber-400 uppercase">${code}</p>
+                            <p class="text-base sm:text-lg lg:text-xl font-bold text-white leading-snug line-clamp-2 mt-0.5">${title}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            setTrackPosition(trackPosition, false);
+
+            if (dotsWrap) {
+                dotsWrap.innerHTML = SERVICE_SHOWCASE_ITEMS.map((_, idx) => {
+                    return `<button
+                        type="button"
+                        onclick="goToServiceIndex(${idx})"
+                        aria-label="${dict.carousel_slide_label} ${idx + 1}"
+                        class="h-2.5 rounded-full transition-all duration-300 w-2.5 bg-white/30 hover:bg-white/60 cursor-pointer"
+                    ></button>`;
+                }).join('');
+                updateDotsActive();
+            }
+        }
+
+        function setTrackPosition(pos, animate = true) {
+            const track = document.getElementById('service-cards-track');
+            if (!track) return;
+
+            const firstCard = track.children[0];
+            if (!firstCard) return;
+
+            const gapPx = isDesktopGrid() ? 20 : 0;
+            const stepPx = firstCard.getBoundingClientRect().width + gapPx;
+
+            track.style.transition = animate ? SLIDE_EASE : 'none';
+            track.style.transform = `translate3d(-${pos * stepPx}px, 0, 0)`;
+        }
+
+        function handleTrackLoopReset() {
+            const track = document.getElementById('service-cards-track');
+            if (!track) return;
+
+            isTransitioning = false;
+
+            if (trackPosition >= CLONE_COUNT + TOTAL_ITEMS) {
+                trackPosition -= TOTAL_ITEMS;
+                setTrackPosition(trackPosition, false);
+                void track.offsetWidth;
+            } else if (trackPosition < CLONE_COUNT) {
+                trackPosition += TOTAL_ITEMS;
+                setTrackPosition(trackPosition, false);
+                void track.offsetWidth;
+            }
+        }
+
+        function stepServiceCarousel(delta) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            trackPosition += delta;
+            setTrackPosition(trackPosition, true);
+            updateDotsActive();
+            restartAutoRotate();
+        }
+
+        function goToServiceIndex(targetIdx) {
+            if (isTransitioning) return;
+            const currentIdx = getActiveItemIndex();
+            const diff = targetIdx - currentIdx;
+            if (diff === 0) return;
+
+            isTransitioning = true;
+            trackPosition += diff;
+            setTrackPosition(trackPosition, true);
+            updateDotsActive();
+            restartAutoRotate();
+        }
+
+        function updateDotsActive() {
+            const dotsWrap = document.getElementById('service-dots');
+            if (!dotsWrap) return;
+            const activeIdx = getActiveItemIndex();
+            Array.from(dotsWrap.children).forEach((dot, idx) => {
+                const active = idx === activeIdx;
+                dot.className = `h-2.5 rounded-full transition-all duration-300 cursor-pointer ${active ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/35 hover:bg-white/65'}`;
+            });
+        }
+
+        function startAutoRotate() {
+            stopAutoRotate();
+            carouselTimer = setInterval(() => {
+                if (isTransitioning) return;
+                isTransitioning = true;
+                trackPosition += 1;
+                setTrackPosition(trackPosition, true);
+                updateDotsActive();
+            }, AUTO_ROTATE_MS);
+        }
+
+        function stopAutoRotate() {
+            if (carouselTimer) {
+                clearInterval(carouselTimer);
+                carouselTimer = null;
+            }
+        }
+
+        function restartAutoRotate() {
+            startAutoRotate();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'en' ? 'en' : 'th';
+            document.documentElement.lang = currentLang;
+            document.title = translations[currentLang].page_title;
+
+            const btnTh = document.getElementById('btn-lang-th');
+            const btnEn = document.getElementById('btn-lang-en');
+            const mobileBtnTh = document.getElementById('mobile-btn-lang-th');
+            const mobileBtnEn = document.getElementById('mobile-btn-lang-en');
+
+            if (currentLang === 'th') {
+                btnTh.className = 'px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold bg-amber-500 text-blue-950 transition';
+                btnEn.className = 'px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-950 transition';
+                if (mobileBtnTh && mobileBtnEn) {
+                    mobileBtnTh.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-amber-500 text-blue-950 transition';
+                    mobileBtnEn.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-700 hover:text-blue-950 transition';
+                }
+            } else {
+                btnEn.className = 'px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold bg-amber-500 text-blue-950 transition';
+                btnTh.className = 'px-2.5 py-1.5 rounded-md text-xs xl:text-sm font-semibold text-slate-700 hover:text-blue-950 transition';
+                if (mobileBtnTh && mobileBtnEn) {
+                    mobileBtnEn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-amber-500 text-blue-950 transition';
+                    mobileBtnTh.className = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-700 hover:text-blue-950 transition';
+                }
+            }
+
+            syncCleaningLinks(currentLang);
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerHTML = translations[currentLang][key];
+                }
+            });
+
+            const keepIdx = getActiveItemIndex();
+            trackPosition = CLONE_COUNT + keepIdx;
+            isTransitioning = false;
+            renderServiceCards();
+            renderCareerSelector();
+        }
+
+        function switchAboutTab(tabName) {
+            const tabs = ['philosophy', 'history', 'directors'];
+            tabs.forEach((name) => {
+                const panel = document.getElementById(`tab-panel-${name}`);
+                const tabBtn = document.getElementById(`tab-btn-${name}`);
+                const isActive = name === tabName;
+
+                panel.classList.toggle('hidden', !isActive);
+                if (tabBtn) {
+                    tabBtn.className = isActive
+                        ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-900 text-white transition'
+                        : 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                }
+            });
+        }
+
+        function copyText(value, msgTh, msgEn) {
+            const message = currentLang === 'en' ? msgEn : msgTh;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(value).then(() => showToast(message)).catch(() => fallbackCopy(value, message));
+            } else {
+                fallbackCopy(value, message);
+            }
+        }
+
+        function fallbackCopy(value, message) {
+            const tempInput = document.createElement('input');
+            tempInput.value = value;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(message);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('copy-toast');
+            const toastText = document.getElementById('copy-toast-text');
+            toastText.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlLang = new URLSearchParams(window.location.search).get('lang');
+            currentLang = urlLang === 'en' ? 'en' : 'th';
+
+            const savedCfg = getServexConfig();
+            applyJobOpenMapToUi(savedCfg.recruitment.openMap);
+
+            setLanguage(currentLang);
+            startAutoRotate();
+            setCareerPopupOpen(false);
+            setCleaningDropdownOpen(false);
+
+            // ดึงค่าตั้งค่าล่าสุดจาก Google Sheet อัตโนมัติเมื่อเปิดหน้าเว็บ
+            pullConfigFromGoogleSheet(false);
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === SERVEX_STORAGE_KEY) {
+                    const updatedCfg = getServexConfig();
+                    applyJobOpenMapToUi(updatedCfg.recruitment.openMap);
+                }
+            });
+
+            window.addEventListener('servex:config-updated', (e) => {
+                const openMap = e?.detail?.recruitment?.openMap || getServexConfig().recruitment.openMap;
+                applyJobOpenMapToUi(openMap);
+            });
+
+            const track = document.getElementById('service-cards-track');
+            if (track) {
+                track.addEventListener('transitionend', (e) => {
+                    if (e.propertyName === 'transform') {
+                        handleTrackLoopReset();
+                    }
+                });
+            }
+
+            const wrap = document.getElementById('service-showcase-wrap');
+            if (wrap) {
+                wrap.addEventListener('mouseenter', stopAutoRotate);
+                wrap.addEventListener('mouseleave', startAutoRotate);
+            }
+
+            const careerWrapper = document.getElementById('career-selector-wrapper');
+            if (careerWrapper) {
+                careerWrapper.addEventListener('mouseenter', () => {
+                    clearTimeout(careerHoverCloseTimer);
+                    setCareerPopupOpen(true);
+                });
+                careerWrapper.addEventListener('mouseleave', () => {
+                    careerHoverCloseTimer = setTimeout(() => {
+                        setCareerPopupOpen(false);
+                    }, 180);
+                });
+            }
+
+            const cleaningWrapper = document.getElementById('cleaning-booking-wrapper');
+            if (cleaningWrapper) {
+                cleaningWrapper.addEventListener('mouseenter', () => {
+                    clearTimeout(cleaningHoverCloseTimer);
+                    setCleaningDropdownOpen(true);
+                });
+                cleaningWrapper.addEventListener('mouseleave', () => {
+                    cleaningHoverCloseTimer = setTimeout(() => {
+                        setCleaningDropdownOpen(false);
+                    }, 180);
+                });
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            isTransitioning = false;
+            renderServiceCards();
+            syncZonesBalance();
+            if (isCareerPopupOpen) {
+                alignApplyButtonToRow(selectedJobKey);
+            }
+            if (isCleaningDropdownOpen) {
+                setCleaningDropdownOpen(true);
+            }
+        });
+    </script>
+</body>
+</html>
